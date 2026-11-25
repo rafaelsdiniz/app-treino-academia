@@ -1,0 +1,72 @@
+import 'package:flutter/foundation.dart';
+
+import 'package:app_treino_academia/models/treino.dart';
+import 'package:app_treino_academia/repositories/treino_repository.dart';
+
+/// VIEWMODEL do formulário de cadastro/edição de treino (requisitos 1 e 5).
+/// As regras de validação ficam aqui; a View só liga os validators.
+class TreinoFormViewModel extends ChangeNotifier {
+  TreinoFormViewModel(this._repositorio, {this.original});
+
+  final TreinoRepository _repositorio;
+
+  /// null = cadastro novo; preenchido = edição.
+  final Treino? original;
+
+  bool get editando => original != null;
+
+  bool salvando = false;
+  String? mensagemErro;
+
+  bool _descartado = false;
+
+  // ---------- Validações (usadas no TextFormField.validator) ----------
+
+  String? validarNome(String? valor) {
+    // TODO(Pedro Lucas): obrigatório, 2 a 80 caracteres (igual ao CHECK do banco).
+    return null;
+  }
+
+  String? validarDuracao(String? valor) {
+    // TODO(Pedro Lucas): número inteiro entre 5 e 300.
+    return null;
+  }
+
+  String? validarObservacoes(String? valor) {
+    // TODO(Pedro Lucas): opcional, no máximo 500 caracteres.
+    return null;
+  }
+
+  /// Grava no Supabase. Retorna true se deu certo (a View então faz
+  /// Navigator.pop(context, true) para a lista recarregar).
+  Future<bool> salvar(Treino treino) async {
+    salvando = true;
+    mensagemErro = null;
+    _notificar();
+    try {
+      if (editando) {
+        await _repositorio.atualizar(treino.copyWith(id: original!.id));
+      } else {
+        await _repositorio.criar(treino);
+      }
+      return true;
+    } catch (e) {
+      // TODO(Pedro Lucas): tratar PostgrestException com mensagem amigável.
+      mensagemErro = 'Não foi possível salvar: $e';
+      return false;
+    } finally {
+      salvando = false;
+      _notificar();
+    }
+  }
+
+  void _notificar() {
+    if (!_descartado) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _descartado = true;
+    super.dispose();
+  }
+}
