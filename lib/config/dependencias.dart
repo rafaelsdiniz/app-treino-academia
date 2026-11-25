@@ -8,6 +8,9 @@ import 'package:app_treino_academia/services/wger_service.dart';
 /// Cria UMA vez os services e repositories e entrega para as telas
 /// pelo construtor (injeção de dependência simples, sem pacote extra).
 /// As Views recebem repositories e criam seus próprios ViewModels.
+///
+/// TODO(Rafael Diniz): (opcional, até 04/12) registrar aqui o
+///   ExercicioDoTreinoRepository da tabela exercicios_do_treino.
 class Dependencias {
   Dependencias({
     required this.auth,
