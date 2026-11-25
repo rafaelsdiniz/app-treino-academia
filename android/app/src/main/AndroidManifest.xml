@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="app_treino_academia"
+        android:label="Treino Academia"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -24,6 +24,17 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+
+            <!-- Bloco NOVO: recebe o retorno do login (deep link).
+                 Fica em um intent-filter SEPARADO do MAIN/LAUNCHER (tutorial, item 4).
+                 Precisa ser igual a AuthService.deepLinkAndroid e às Redirect URLs do Supabase. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="br.edu.unitins.apptreino"
+                      android:host="login-callback" />
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
@@ -42,4 +53,6 @@
             <data android:mimeType="text/plain"/>
         </intent>
     </queries>
+    <!-- Acesso à internet (Supabase e API wger), fora de <application>. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 </manifest>
