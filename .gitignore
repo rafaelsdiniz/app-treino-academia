@@ -46,3 +46,10 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Chaves do Supabase (requisito 6): NUNCA versionar.
+# Copie env.example.json para env.json e preencha localmente.
+env.json
+.env
+.env.*
+!env.example.json
