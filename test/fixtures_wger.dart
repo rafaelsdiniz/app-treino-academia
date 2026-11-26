@@ -27,3 +27,22 @@ const exerciciosJson = '''
 ''';
 
 const vazioJson = '{"count":0,"next":null,"previous":null,"results":[]}';
+
+/// Primeira página de uma lista maior: `next` preenchido e um item sem
+/// tradução (descartado), para testar a paginação.
+const paginaUmJson = '''
+{"count":3,"next":"https://wger.de/api/v2/exerciseinfo/?limit=2&offset=2","previous":null,"results":[
+  {"id":1,"category":{"id":11,"name":"Chest"},"muscles":[],"equipment":[],"images":[],
+   "translations":[{"id":1,"name":"Supino reto","language":7,"description":""}]},
+  {"id":2,"category":{"id":11,"name":"Chest"},"muscles":[],"equipment":[],"images":[],
+   "translations":[]}
+]}
+''';
+
+/// Segunda e última página (`next` null).
+const paginaDoisJson = '''
+{"count":3,"next":null,"previous":"x","results":[
+  {"id":3,"category":{"id":11,"name":"Chest"},"muscles":[],"equipment":[],"images":[],
+   "translations":[{"id":3,"name":"Crucifixo","language":7,"description":""}]}
+]}
+''';

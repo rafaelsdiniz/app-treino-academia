@@ -21,11 +21,8 @@ class ExercicioRepository {
     return _categorias = categorias;
   }
 
-  /// [categoriaId] null = todas as categorias.
-  ///
-  /// TODO(Guilherme Valadares): devolver também `next`/`count` (ex.: uma classe
-  /// PaginaExercicios) para a tela poder ter o botão "Carregar mais".
-  Future<List<Exercicio>> listarExercicios({
+  /// Uma página de exercícios. [categoriaId] null = todas as categorias.
+  Future<PaginaExercicios> listarExercicios({
     int? categoriaId,
     int limite = 20,
     int offset = 0,
@@ -35,13 +32,38 @@ class ExercicioRepository {
       limite: limite,
       offset: offset,
     );
-    return (json['results'] as List? ?? const [])
+    final brutos = (json['results'] as List? ?? const [])
         .whereType<Map<String, dynamic>>()
-        .map(Exercicio.deWger)
-        .whereType<Exercicio>()
         .toList();
+    final itens = brutos.map(Exercicio.deWger).whereType<Exercicio>().toList();
+    return PaginaExercicios(
+      itens: itens,
+      // A wger manda `next` (URL da próxima página) ou null na última.
+      temMais: json['next'] != null,
+      total: (json['count'] as num?)?.toInt() ?? itens.length,
+      recebidos: brutos.length,
+    );
   }
 
-  // TODO(Guilherme Valadares): Future<Exercicio?> buscarPorId(int id) usando
-  // _service.buscarExercicioPorId, para a tela de detalhe.
+  /// Busca um exercício pelo id. Devolve null se não tiver nome/tradução.
+  Future<Exercicio?> buscarPorId(int id) async =>
+      Exercicio.deWger(await _service.buscarExercicioPorId(id));
+}
+
+/// Uma página de resultados da wger.
+class PaginaExercicios {
+  const PaginaExercicios({
+    required this.itens,
+    required this.temMais,
+    required this.total,
+    required this.recebidos,
+  });
+
+  final List<Exercicio> itens;
+  final bool temMais;
+  final int total;
+
+  /// Quantos itens a API devolveu (inclui os descartados por não terem
+  /// tradução): é o quanto o offset da próxima página deve avançar.
+  final int recebidos;
 }

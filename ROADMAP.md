@@ -116,15 +116,15 @@ Não depende do Supabase: dá para começar hoje.
 
 **Até 27/11 às 22h (ajustes da parte 1)**
 - [ ] Ler o catálogo que já está pronto, do service até a tela, e conseguir explicar o caminho de uma requisição (é pergunta certa na apresentação e na A2).
-- [ ] `feat/catalogo-busca`: campo "Buscar exercício" acima da lista. A busca fica no ViewModel (filtro local sobre `exercicios`) e a tela mostra o estado **vazio** quando nada é encontrado. Adicionar o teste do estado vazio da busca. Pronto quando a busca "xyz" mostrar o estado vazio.
-- [ ] `feat/exercicio-detalhe`: completar a `ExercicioDetalhePage` (imagem com `errorBuilder`, descrição, músculos e equipamentos em Chips, crédito "wger.de – CC-BY-SA"). Pronto quando não houver overflow num celular pequeno.
-- [ ] `feat/catalogo-imagens`: miniatura na lista quando `imagemUrl` existir; ícone quando não existir.
+- [x] `feat/catalogo-busca`: campo "Buscar exercício" acima da lista. A busca fica no ViewModel (filtro local sobre `exercicios`) e a tela mostra o estado **vazio** quando nada é encontrado. Adicionar o teste do estado vazio da busca. Pronto quando a busca "xyz" mostrar o estado vazio.
+- [x] `feat/exercicio-detalhe`: completar a `ExercicioDetalhePage` (imagem com `errorBuilder`, descrição, músculos e equipamentos em Chips, crédito "wger.de – CC-BY-SA"). Pronto quando não houver overflow num celular pequeno.
+- [x] `feat/catalogo-imagens`: miniatura na lista quando `imagemUrl` existir; ícone quando não existir.
 - [ ] Revisar e aprovar os PRs do Rafael.
 
 **Até 04/12 às 22h**
-- [ ] `feat/catalogo-paginacao`: `PaginaExercicios` (itens + `next`) no repository e botão "Carregar mais" no fim da lista.
-- [ ] Traduzir os nomes dos músculos para português (mapa no model, como em `CategoriaExercicio`).
-- [ ] Testes do `CatalogoViewModel`: troca de categoria, busca vazia e erro.
+- [x] `feat/catalogo-paginacao`: `PaginaExercicios` (itens + `next`) no repository e botão "Carregar mais" no fim da lista.
+- [x] Traduzir os nomes dos músculos para português (mapa no model, como em `CategoriaExercicio`).
+- [x] Testes do `CatalogoViewModel`: troca de categoria, busca vazia e erro.
 - [ ] (Opcional, com o Rafael) botão "Adicionar a um treino" no detalhe.
 - [ ] Mandar para o João os prints do catálogo nos 4 estados (para o erro, desligue o Wi-Fi).
 

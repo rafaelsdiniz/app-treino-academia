@@ -55,4 +55,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Supino reto'), findsOneWidget);
   });
+
+  testWidgets('Busca "xyz" mostra o estado vazio e dá para limpar',
+      (tester) async {
+    await tester.pumpWidget(_app((req) async => _ok(
+        req.url.path.contains('category') ? categoriasJson : exerciciosJson)));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'xyz');
+    await tester.pumpAndSettle();
+    expect(find.text('Nenhum exercício encontrado'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Limpar busca'));
+    await tester.pumpAndSettle();
+    expect(find.text('Supino reto'), findsOneWidget);
+  });
+
+  testWidgets('Botão Carregar mais aparece e traz a próxima página',
+      (tester) async {
+    await tester.pumpWidget(_app((req) async {
+      if (req.url.path.contains('category')) return _ok(categoriasJson);
+      return _ok(req.url.queryParameters['offset'] == '0'
+          ? paginaUmJson
+          : paginaDoisJson);
+    }));
+    await tester.pumpAndSettle();
+    expect(find.text('Crucifixo'), findsNothing);
+
+    await tester.tap(find.text('Carregar mais'));
+    await tester.pumpAndSettle();
+    expect(find.text('Crucifixo'), findsOneWidget);
+    expect(find.text('Carregar mais'), findsNothing);
+  });
 }
