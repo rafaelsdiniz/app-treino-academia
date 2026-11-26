@@ -1,8 +1,8 @@
-# ROADMAP – Trabalho Final (Treino Academia)
+# ROADMAP – Trabalho Final (muque)
 
 Programação para Dispositivos Móveis I – Unitins 2026-2
 Grupo: **Rafael Diniz, Pedro Lucas, Guilherme Valadares, João Vitor Araújo**
-Plano escrito em 25/11/2026.
+Plano escrito em 25/11/2026. Última atualização: 25/11/2026, 23h (parte do Rafael que destrava o grupo concluída).
 
 ---
 
@@ -51,6 +51,8 @@ Quem apresenta cada requisito (sugestão):
 - 28/11: Rafael (4 e 6), Pedro (5), Guilherme (ajustes da parte 1 e requisito 3), João (navegação/telas, requisito 1).
 - 05/12: João (7), Pedro (5), Guilherme (3), Rafael (visão geral, 2, 4 e 6).
 
+**Design:** o app se chama **muque** e segue o visual de iPhone descrito na [seção 10](#10-design-muque-com-visual-de-iphone). Cada um aplica essas regras nas telas que já são suas.
+
 ---
 
 ## 4. Checklists por integrante
@@ -60,15 +62,17 @@ Regra para todos: **uma branch por tarefa**, PR para `main` (seção 6). Antes d
 ### 4.1 Rafael Diniz – base, Supabase, login e integração
 
 **Até 26/11 (manhã) – desbloqueia o grupo**
-- [ ] Criar o projeto no Supabase (nome `app-treino-academia`, região São Paulo). Copiar Project URL e Publishable key para um `env.json` local (copiado de `env.example.json`).
-- [ ] Mandar o conteúdo do `env.json` para os 3 colegas **em mensagem privada**. Nunca no repositório, em issue, em PR ou em print.
-- [ ] SQL Editor: rodar `supabase/schema.sql` e depois `supabase/seed.sql`. Rodar as 2 consultas de conferência do fim do `schema.sql` e guardar o print (RLS = true, roles = `{authenticated}`).
-- [ ] Authentication > URL Configuration: Redirect URLs `br.edu.unitins.apptreino://login-callback/` e `http://localhost:3000/**`; Site URL `http://localhost:3000`.
-- [ ] Google Cloud: tela de consentimento (Branding e Audience), **Test users com os e-mails Google dos 4 integrantes e da professora**, cliente "Aplicativo da Web" com o callback do Supabase. Ativar o provedor Google no Supabase com Client ID e Client Secret.
-- [ ] Adicionar Pedro, Guilherme e João como colaboradores do repositório no GitHub (Settings > Collaborators).
+- [x] Criar o projeto no Supabase (nome `app-treino-academia`). O formulário novo do Supabase só oferece regiões gerais; "Américas" caiu em Oregon (us-west-2), o que não muda nada para o trabalho. Project URL e Publishable key no `env.json` local.
+- [ ] Mandar o conteúdo do `env.json` para os 3 colegas **em mensagem privada**. Nunca no repositório, em issue, em PR ou em print. *(Rafael enviando em 25/11.)*
+- [x] SQL Editor: rodar `supabase/schema.sql` e depois `supabase/seed.sql`. Conferido pela API: sem login, `select` e `insert` em `treinos` retornam `permission denied` (HTTP 401).
+- [ ] Rodar as 2 consultas de conferência do fim do `schema.sql` e guardar o print (RLS = true, roles = `{authenticated}`).
+- [x] Authentication > URL Configuration: Redirect URLs `br.edu.unitins.apptreino://login-callback/` e `http://localhost:3000/**`; Site URL `http://localhost:3000`.
+- [x] Google Cloud: tela de consentimento (Branding e Audience), cliente "Aplicativo da Web" com o callback do Supabase. Provedor Google ativado no Supabase com Client ID e Client Secret.
+- [ ] Google Cloud > Público-alvo > **Test users**: conferir que estão os e-mails Google dos 4 integrantes e da professora (sem isso o Google barra o login).
+- [x] Adicionar Pedro (`PedroFortaleza`), Guilherme (`guilhermevaladaress`) e João (`Araujo04`) como colaboradores. Convites enviados em 25/11: **cada um precisa aceitar** o convite no e-mail ou em github.com/rafaelsdiniz/app-treino-academia/invitations.
 
 **Até 27/11 às 22h – parte 2**
-- [ ] `test/login-chrome`: rodar `flutter run -d chrome --web-port 3000 --dart-define-from-file=env.json` e testar Google, e-mail/senha, "Manter-me conectado" marcado e desmarcado (F5) e "Sair da conta". Pronto quando os 6 passos do item 7 do tutorial passarem.
+- [ ] `test/login-chrome` *(25/11: login com Google, lista dos 7 treinos e "Sair da conta" funcionando; faltam e-mail/senha e "Manter-me conectado" com F5)*: rodar `flutter run -d chrome --web-port 3000 --dart-define-from-file=env.json` e testar Google, e-mail/senha, "Manter-me conectado" marcado e desmarcado (F5) e "Sair da conta". Pronto quando os 6 passos do item 7 do tutorial passarem.
 - [ ] `test/login-android`: mesmo teste no emulador ou celular (deep link volta para o app). Se der erro, ver a seção 8 do tutorial.
 - [ ] Demonstração do requisito 6 sem login: `curl "<URL>/rest/v1/treinos" -H "apikey: <PUBLISHABLE_KEY>"` deve falhar (permission denied). Guardar o print **com a chave borrada**.
 - [ ] Revisar e aprovar os PRs do Pedro (CRUD). Conferir que nenhuma View usa `Supabase.instance`.
@@ -186,6 +190,7 @@ Se o Supabase atrasar, cada um continua nas tarefas que não dependem dele (marc
   flutter test
   git grep -nE "supabase\.co|sb_publishable|eyJ"   # nenhuma chave real
   ```
+  Se o `flutter analyze` quebrar com `FormatException: Unexpected end of input`, é o caminho da pasta com acento (ex.: "Área de trabalho"): bug do analisador do Dart, não do código. Clone o projeto numa pasta sem acentos (ex.: `~/projetos/app-treino-academia`).
 - PR para `main` com título claro e descrição contendo: o que foi feito, como testar, print da tela e `Fecha #<issue>` se houver issue.
 - Cada PR precisa da aprovação do revisor da tabela da seção 3. O autor faz o merge depois da aprovação.
 - Conflito: quem abriu o PR resolve (`git pull origin main` na branch, resolver, testar, push).
@@ -244,3 +249,32 @@ Foco de cada um (estudar principalmente o que **não** fez):
 - **João Vitor**: a cadeia da wger (service → repository → viewmodel) e o `AuthService`/"Manter-me conectado".
 
 Sugestão: em 10/12, cada um explica em 5 minutos, para os outros três, uma parte que não fez.
+
+---
+
+## 10. Design: muque com visual de iPhone
+
+O nome do app é **muque**, tudo em minúsculo, e a logo é um bíceps flexionado (o "muque"). Cor principal laranja queimado `#A5411B`, apoio pêssego `#F9E7DD`, fundo `#F4F4F6`, superfície `#FFFFFF`, texto `#202124`; no modo escuro o destaque é `#FFAE87`. A identidade completa está em [`design/IDENTIDADE_VISUAL.md`](design/IDENTIDADE_VISUAL.md): logo e variações em `design/logo/`, paleta, tipografia, prancha em `design/identidade-visual.png` e as regras de interface no estilo iOS. O ícone do app (Android e web), a cor do tema e a logo na tela de login já estão aplicados.
+
+O nome do pacote (`app_treino_academia`), o repositório e o deep link `br.edu.unitins.apptreino://login-callback/` **continuam iguais**: trocar o deep link quebra o login com Google.
+
+### Objetivo
+Parecer um app de iPhone: limpo, com bastante respiro, títulos grandes, cantos bem arredondados, cards claros sobre fundo cinza bem leve (listas agrupadas do iOS), uma única cor de destaque e ícones de traço fino.
+
+### Regras para quem faz telas (cada um nas suas)
+- Use as cores do tema (`Theme.of(context).colorScheme`) e as constantes de `lib/config/tema.dart`. Nada de cor fixa (`Colors.red`, `Color(0xFF...)`) dentro das telas.
+- Espaçamentos em múltiplos de 8 (8, 16, 24, 32). Margem lateral das telas: 16.
+- Listas e formulários em **cards agrupados** (Card com cantos arredondados, sem sombra forte), como os Ajustes do iPhone.
+- Um botão principal por tela (`FilledButton`), o resto como `TextButton` ou `OutlinedButton`.
+- Ícones de um estilo só: `CupertinoIcons` (já está no pubspec) ou os Material arredondados (`Icons.*_rounded`). Não misturar.
+- Estados vazio, erro e carregando usando os widgets de `lib/views/widgets/estado_widgets.dart`, com ícone, uma frase curta e, no erro, o botão "Tentar novamente".
+- Sem faixa amarela de overflow em 360×640, com o teclado aberto.
+
+### Quem faz o quê
+| Integrante | Telas |
+|---|---|
+| Rafael | Login (logo já aplicada), Perfil, tema geral (`tema.dart`) |
+| Pedro | Lista de treinos (cards) e formulário |
+| Guilherme | Catálogo e detalhe do exercício |
+| João Vitor | Detalhe do treino, Sobre, filtros e prints do README com o visual final |
+
