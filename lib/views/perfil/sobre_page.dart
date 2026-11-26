@@ -20,7 +20,7 @@ class SobrePage extends StatelessWidget {
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text('Treino Academia',
+            Text('muque',
                 style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 4),
             const Text('Programação para Dispositivos Móveis I – Unitins 2026-2'),

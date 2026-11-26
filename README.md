@@ -1,10 +1,17 @@
-# Treino Academia
+# muque
 
-Aplicativo Flutter de **treino de academia**, Trabalho Final de *Programação para Dispositivos Móveis I* (Unitins, 2026-2).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/logo/png/logo-horizontal-negativo-1200.png">
+  <img src="design/logo/png/logo-horizontal-1200.png" alt="muque" width="240">
+</picture>
+
+O **muque** é um aplicativo Flutter para organizar treinos de academia. É o trabalho final de *Programação para Dispositivos Móveis I* (Unitins, 2026-2).
 
 Com o app, o usuário entra com a conta Google, cadastra e organiza os treinos da semana (compartilhados entre os usuários logados), filtra por nome, grupo muscular e dia, e consulta um catálogo público de exercícios.
 
 > Plano de trabalho, divisão de tarefas e checklist de entrega: [ROADMAP.md](ROADMAP.md).
+
+[Guia de identidade visual](design/IDENTIDADE_VISUAL.md) · [Prancha de apresentação](design/identidade-visual.png)
 
 ## Integrantes
 

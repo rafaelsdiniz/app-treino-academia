@@ -1,11 +1,11 @@
 {
-    "name": "Treino Academia",
-    "short_name": "Treino",
+    "name": "muque",
+    "short_name": "muque",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "App de treino de academia - Unitins",
+    "background_color": "#F4F4F6",
+    "theme_color": "#A5411B",
+    "description": "Com o muque, organize os treinos da semana e consulte o catálogo de exercícios. Projeto da Unitins.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

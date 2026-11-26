@@ -16,6 +16,7 @@ Future<void> main() async {
   if (!Env.configurado) {
     runApp(const MaterialApp(
       debugShowCheckedModeBanner: false,
+      title: 'muque',
       home: ConfigAusentePage(),
     ));
     return;
@@ -40,7 +41,7 @@ class TreinoApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'Treino Academia',
+        title: 'muque',
         theme: Tema.claro,
         darkTheme: Tema.escuro,
         home: AuthGate(deps: deps),

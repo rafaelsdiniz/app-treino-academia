@@ -54,87 +54,92 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(22),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  // Redesenha a tela sempre que o ViewModel notificar.
-                  child: ListenableBuilder(
-                    listenable: _vm,
-                    builder: (context, _) => Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Icon(Icons.fitness_center_rounded,
-                            size: 64,
-                            color: Theme.of(context).colorScheme.primary),
-                        const SizedBox(height: 12),
+    body: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                // Redesenha a tela sempre que o ViewModel notificar.
+                child: ListenableBuilder(
+                  listenable: _vm,
+                  builder: (context, _) => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Image.asset(
+                          Theme.of(context).brightness == Brightness.dark
+                              ? 'assets/marca/logo-horizontal-negativo.png'
+                              : 'assets/marca/logo-horizontal.png',
+                          width: 160,
+                          semanticLabel: 'muque',
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      if (_vm.modoCadastro) ...[
                         Text(
-                          _vm.modoCadastro
-                              ? 'Crie sua conta'
-                              : 'Treino Academia',
+                          'Crie sua conta',
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.headlineSmall,
                         ),
-                        const SizedBox(height: 20),
-                        if (_vm.modoCadastro) ...[
-                          TextField(
-                            controller: _nome,
-                            decoration:
-                                const InputDecoration(labelText: 'Nome'),
-                          ),
-                          const SizedBox(height: 12),
-                        ],
+                        const SizedBox(height: 16),
                         TextField(
-                          controller: _email,
-                          keyboardType: TextInputType.emailAddress,
-                          decoration:
-                              const InputDecoration(labelText: 'E-mail'),
+                          controller: _nome,
+                          decoration: const InputDecoration(labelText: 'Nome'),
                         ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          controller: _senha,
-                          obscureText: true,
-                          decoration: const InputDecoration(labelText: 'Senha'),
-                        ),
-                        CheckboxListTile(
-                          value: _vm.manterConectado,
-                          contentPadding: EdgeInsets.zero,
-                          controlAffinity: ListTileControlAffinity.leading,
-                          title: const Text('Manter-me conectado'),
-                          onChanged: _vm.ocupado
-                              ? null
-                              : (v) => _vm.alterarManterConectado(v ?? true),
-                        ),
-                        FilledButton(
-                          onPressed: _vm.ocupado ? null : _enviar,
-                          child:
-                              Text(_vm.modoCadastro ? 'Cadastrar' : 'Entrar'),
-                        ),
-                        const SizedBox(height: 10),
-                        OutlinedButton.icon(
-                          onPressed: _vm.ocupado ? null : _vm.entrarComGoogle,
-                          icon: const Icon(Icons.account_circle_outlined),
-                          label: const Text('Continuar com Google'),
-                        ),
-                        TextButton(
-                          onPressed: _vm.ocupado ? null : _vm.alternarModo,
-                          child: Text(_vm.modoCadastro
-                              ? 'Já tenho conta: entrar'
-                              : 'Não tenho conta: cadastrar'),
-                        ),
-                        if (_vm.ocupado) const LinearProgressIndicator(),
+                        const SizedBox(height: 16),
                       ],
-                    ),
+                      TextField(
+                        controller: _email,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: const InputDecoration(labelText: 'E-mail'),
+                      ),
+                      const SizedBox(height: 16),
+                      TextField(
+                        controller: _senha,
+                        obscureText: true,
+                        decoration: const InputDecoration(labelText: 'Senha'),
+                      ),
+                      CheckboxListTile(
+                        value: _vm.manterConectado,
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        title: const Text('Manter-me conectado'),
+                        onChanged: _vm.ocupado
+                            ? null
+                            : (v) => _vm.alterarManterConectado(v ?? true),
+                      ),
+                      FilledButton(
+                        onPressed: _vm.ocupado ? null : _enviar,
+                        child: Text(_vm.modoCadastro ? 'Cadastrar' : 'Entrar'),
+                      ),
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: _vm.ocupado ? null : _vm.entrarComGoogle,
+                        icon: const Icon(Icons.account_circle_outlined),
+                        label: const Text('Continuar com Google'),
+                      ),
+                      TextButton(
+                        onPressed: _vm.ocupado ? null : _vm.alternarModo,
+                        child: Text(
+                          _vm.modoCadastro
+                              ? 'Já tenho conta: entrar'
+                              : 'Não tenho conta: cadastrar',
+                        ),
+                      ),
+                      if (_vm.ocupado) const LinearProgressIndicator(),
+                    ],
                   ),
                 ),
               ),
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
