@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:app_treino_academia/models/treino.dart';
 import 'package:app_treino_academia/repositories/treino_repository.dart';
 
+import 'package:app_treino_academia/viewmodels/mensagem_falha_treino.dart';
+
 /// VIEWMODEL do formulário de cadastro/edição de treino (requisitos 1 e 5).
 /// As regras de validação ficam aqui; a View só liga os validators.
 class TreinoFormViewModel extends ChangeNotifier {
@@ -49,6 +51,7 @@ class TreinoFormViewModel extends ChangeNotifier {
   /// Grava no Supabase. Retorna true se deu certo (a View então faz
   /// Navigator.pop(context, true) para a lista recarregar).
   Future<bool> salvar(Treino treino) async {
+    if (salvando) return false;
     salvando = true;
     mensagemErro = null;
     _notificar();
@@ -60,8 +63,7 @@ class TreinoFormViewModel extends ChangeNotifier {
       }
       return true;
     } catch (e) {
-      // TODO(Pedro Lucas): tratar PostgrestException com mensagem amigável.
-      mensagemErro = 'Não foi possível salvar: $e';
+      mensagemErro = mensagemFalhaTreino(e, 'salvar o treino');
       return false;
     } finally {
       salvando = false;
