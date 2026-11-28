@@ -45,18 +45,32 @@ class TreinoRepository {
     return consulta;
   }
 
+  /// Cadastra um treino e devolve a linha gravada (com id e criado_por_email,
+  /// que o banco preenche).
   Future<Treino> criar(Treino treino) async {
-    // TODO(Pedro Lucas): insert(treino.toMap()).select().single() e devolver Treino.fromMap.
-    throw UnimplementedError('TODO(Pedro Lucas): TreinoRepository.criar');
+    final linha =
+        await _supabase.from(tabela).insert(treino.toMap()).select().single();
+    return Treino.fromMap(linha);
   }
 
+  /// Atualiza o treino pelo id e devolve a linha atualizada.
   Future<Treino> atualizar(Treino treino) async {
-    // TODO(Pedro Lucas): update(treino.toMap()).eq('id', treino.id!).select().single().
-    throw UnimplementedError('TODO(Pedro Lucas): TreinoRepository.atualizar');
+    final id = treino.id;
+    if (id == null) {
+      throw ArgumentError('Só dá para atualizar um treino que já tem id.');
+    }
+    final linha = await _supabase
+        .from(tabela)
+        .update(treino.toMap())
+        .eq('id', id)
+        .select()
+        .single();
+    return Treino.fromMap(linha);
   }
 
+  /// Exclui o treino pelo id. Os exercícios ligados a ele (tabela
+  /// exercicios_do_treino) saem juntos pelo "on delete cascade" do schema.
   Future<void> excluir(int id) async {
-    // TODO(Pedro Lucas): delete().eq('id', id).
-    throw UnimplementedError('TODO(Pedro Lucas): TreinoRepository.excluir');
+    await _supabase.from(tabela).delete().eq('id', id);
   }
 }

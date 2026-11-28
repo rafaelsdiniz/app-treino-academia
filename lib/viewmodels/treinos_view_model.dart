@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:app_treino_academia/models/treino.dart';
 import 'package:app_treino_academia/models/treino_filtro.dart';
 import 'package:app_treino_academia/repositories/treino_repository.dart';
 import 'package:app_treino_academia/viewmodels/estado_tela.dart';
+import 'package:app_treino_academia/viewmodels/mensagens_erro.dart';
 
 /// VIEWMODEL da lista de treinos (requisitos 5 e 7).
 class TreinosViewModel extends ChangeNotifier {
@@ -29,11 +29,8 @@ class TreinosViewModel extends ChangeNotifier {
     try {
       treinos = await _repositorio.listar(filtro: filtro);
       estado = treinos.isEmpty ? EstadoTela.vazio : EstadoTela.sucesso;
-    } on PostgrestException catch (e) {
-      mensagemErro = 'Erro no banco: ${e.message}';
-      estado = EstadoTela.erro;
     } catch (e) {
-      mensagemErro = 'Não foi possível carregar os treinos: $e';
+      mensagemErro = mensagemAmigavel(e, acao: 'carregar os treinos');
       estado = EstadoTela.erro;
     }
     _notificar();
@@ -48,13 +45,27 @@ class TreinosViewModel extends ChangeNotifier {
   // TODO(João Vitor Araújo): limparFiltros() e, na busca por texto, esperar
   //   ~400 ms depois da última tecla (debounce com Timer) antes de consultar.
 
+  /// Ids dos treinos sendo excluídos agora (a View desabilita o item).
+  final Set<int> excluindo = {};
+
+  /// Exclui no Supabase e tira o item da lista sem recarregar tudo.
+  /// A confirmação ("Tem certeza?") é um AlertDialog na View, não aqui.
   Future<void> excluir(Treino treino) async {
-    // TODO(Pedro Lucas): chamar _repositorio.excluir(treino.id!), tirar o item
-    //   de `treinos`, preencher `mensagem` ("Treino excluído") e notificar.
-    //   Em erro (PostgrestException), preencher `mensagem` com o motivo.
-    //   A confirmação ("Tem certeza?") é um AlertDialog na View, não aqui.
-    mensagem = 'Excluir ainda não implementado (TODO Pedro Lucas).';
+    final id = treino.id;
+    if (id == null || excluindo.contains(id)) return; // duplo toque
+    excluindo.add(id);
     _notificar();
+    try {
+      await _repositorio.excluir(id);
+      treinos = treinos.where((t) => t.id != id).toList();
+      if (treinos.isEmpty) estado = EstadoTela.vazio;
+      mensagem = 'Treino "${treino.nome}" excluído.';
+    } catch (e) {
+      mensagem = mensagemAmigavel(e, acao: 'excluir o treino');
+    } finally {
+      excluindo.remove(id);
+      _notificar();
+    }
   }
 
   String? consumirMensagem() {
