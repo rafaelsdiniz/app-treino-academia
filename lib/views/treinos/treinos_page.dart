@@ -107,14 +107,51 @@ class _TreinosPageState extends State<TreinosPage> {
         ),
       );
 
-  // TODO(Pedro Lucas): transformar em Card com grupo muscular, dia e duração;
-  //   botão/menu "Editar" (_abrirFormulario(treino)) e "Excluir" com
-  //   AlertDialog de confirmação antes de chamar _vm.excluir(treino).
-  //   Critério de pronto: editar e excluir funcionando e a lista atualizando.
-  Widget _itemTreino(Treino treino) => ListTile(
-        title: Text(treino.nome, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text(
-            '${treino.grupoMuscular.rotulo} • ${DiaSemana.nome(treino.diaSemana)}'),
-        onTap: () => _abrirDetalhe(treino),
+  Future<void> _confirmarExclusao(Treino treino) async {
+    final confirmou = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Tem certeza?'),
+        content: Text('Excluir o treino “${treino.nome}”?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+    if (mounted && confirmou == true) await _vm.excluir(treino);
+  }
+
+  Widget _itemTreino(Treino treino) => Card(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: ListTile(
+          title: Text(treino.nome, maxLines: 2, overflow: TextOverflow.ellipsis),
+          subtitle: Text(
+            '${treino.grupoMuscular.rotulo} • ${DiaSemana.nome(treino.diaSemana)}'
+            ' • ${treino.duracaoMinutos} min',
+          ),
+          onTap: () => _abrirDetalhe(treino),
+          trailing: PopupMenuButton<String>(
+            tooltip: 'Opções do treino',
+            enabled: !_vm.excluindo(treino),
+            onSelected: (acao) {
+              if (acao == 'editar') {
+                _abrirFormulario(treino);
+              } else {
+                _confirmarExclusao(treino);
+              }
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'editar', child: Text('Editar')),
+              PopupMenuItem(value: 'excluir', child: Text('Excluir')),
+            ],
+          ),
+        ),
       );
 }
