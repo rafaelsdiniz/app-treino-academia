@@ -11,6 +11,8 @@ import 'package:app_treino_academia/viewmodels/estado_tela.dart';
 class CatalogoViewModel extends ChangeNotifier {
   CatalogoViewModel(this._repositorio);
 
+  static const tamanhoPagina = 20;
+
   final ExercicioRepository _repositorio;
 
   EstadoTela estado = EstadoTela.carregando;
@@ -18,29 +20,58 @@ class CatalogoViewModel extends ChangeNotifier {
 
   /// null = todas as categorias.
   CategoriaExercicio? categoriaSelecionada;
+
+  /// Tudo o que já foi baixado da API (todas as páginas carregadas).
   List<Exercicio> exercicios = const [];
   String? mensagemErro;
 
+  /// Texto da busca por nome (filtro local sobre [exercicios]).
+  String busca = '';
+
+  /// A API ainda tem mais páginas para baixar?
+  bool temMais = false;
+  bool carregandoMais = false;
+
+  /// Mensagem de falha ao carregar mais (a lista já carregada continua).
+  String? erroCarregarMais;
+
+  int _offset = 0;
   bool _descartado = false;
 
   // Conta as requisições para ignorar respostas atrasadas quando o usuário
   // troca de categoria rápido (a resposta antiga não pode sobrescrever a nova).
   int _requisicaoAtual = 0;
 
+  /// Exercícios que passam pela busca por nome.
+  List<Exercicio> get exerciciosVisiveis {
+    final termo = busca.trim().toLowerCase();
+    if (termo.isEmpty) return exercicios;
+    return exercicios
+        .where((e) => e.nome.toLowerCase().contains(termo))
+        .toList();
+  }
+
   Future<void> carregar() async {
     final requisicao = ++_requisicaoAtual;
     estado = EstadoTela.carregando;
     mensagemErro = null;
+    erroCarregarMais = null;
+    carregandoMais = false;
+    _offset = 0;
     _notificar();
     try {
       if (categorias.isEmpty) {
         categorias = await _repositorio.listarCategorias();
       }
-      final resultado = await _repositorio.listarExercicios(
-          categoriaId: categoriaSelecionada?.id);
+      final pagina = await _repositorio.listarExercicios(
+        categoriaId: categoriaSelecionada?.id,
+        limite: tamanhoPagina,
+      );
       if (requisicao != _requisicaoAtual) return;
-      exercicios = resultado;
-      estado = exercicios.isEmpty ? EstadoTela.vazio : EstadoTela.sucesso;
+      exercicios = pagina.itens;
+      temMais = pagina.temMais;
+      _offset = pagina.recebidos;
+      _atualizarEstado();
     } on WgerException catch (e) {
       if (requisicao != _requisicaoAtual) return;
       mensagemErro = e.mensagem;
@@ -59,10 +90,53 @@ class CatalogoViewModel extends ChangeNotifier {
     return carregar();
   }
 
-  // TODO(Guilherme Valadares): busca por nome (filtro local sobre
-  //   `exercicios`, ex.: String busca + getter `exerciciosVisiveis`). Quando a
-  //   busca não achar nada, o estado deve ser EstadoTela.vazio.
-  // TODO(Guilherme Valadares): paginação "Carregar mais" (offset += 20).
+  /// Busca por nome, sem nova chamada à API. Sem resultado = estado vazio.
+  void buscar(String texto) {
+    busca = texto;
+    // Só mexe no estado se a lista já foi carregada com sucesso.
+    if (estado == EstadoTela.sucesso || estado == EstadoTela.vazio) {
+      _atualizarEstado();
+    }
+    _notificar();
+  }
+
+  void limparBusca() => buscar('');
+
+  /// Baixa a próxima página e junta no fim da lista.
+  Future<void> carregarMais() async {
+    if (carregandoMais || !temMais || estado == EstadoTela.carregando) return;
+    final requisicao = _requisicaoAtual;
+    carregandoMais = true;
+    erroCarregarMais = null;
+    _notificar();
+    try {
+      final pagina = await _repositorio.listarExercicios(
+        categoriaId: categoriaSelecionada?.id,
+        limite: tamanhoPagina,
+        offset: _offset,
+      );
+      // Mudou a categoria durante a espera: descarta esta página.
+      if (requisicao != _requisicaoAtual) return;
+      exercicios = [...exercicios, ...pagina.itens];
+      temMais = pagina.temMais;
+      _offset += pagina.recebidos;
+      _atualizarEstado();
+    } on WgerException catch (e) {
+      if (requisicao != _requisicaoAtual) return;
+      erroCarregarMais = e.mensagem;
+    } catch (e) {
+      if (requisicao != _requisicaoAtual) return;
+      erroCarregarMais = 'Erro inesperado ao carregar mais exercícios.';
+      debugPrint('CatalogoViewModel.carregarMais: $e');
+    }
+    carregandoMais = false;
+    _notificar();
+  }
+
+  void _atualizarEstado() {
+    estado =
+        exerciciosVisiveis.isEmpty ? EstadoTela.vazio : EstadoTela.sucesso;
+  }
 
   void _notificar() {
     if (!_descartado) notifyListeners();

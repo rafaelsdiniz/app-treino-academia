@@ -20,6 +20,7 @@ class CatalogoPage extends StatefulWidget {
 
 class _CatalogoPageState extends State<CatalogoPage> {
   late final CatalogoViewModel _vm;
+  final _buscaController = TextEditingController();
 
   @override
   void initState() {
@@ -29,6 +30,7 @@ class _CatalogoPageState extends State<CatalogoPage> {
 
   @override
   void dispose() {
+    _buscaController.dispose();
     _vm.dispose();
     super.dispose();
   }
@@ -45,19 +47,43 @@ class _CatalogoPageState extends State<CatalogoPage> {
           builder: (context, _) => Column(
             children: [
               if (_vm.categorias.isNotEmpty) _chipsCategorias(),
-              // TODO(Guilherme Valadares): campo de busca por nome aqui
-              //   (TextField que chama o ViewModel; nada de lógica na View).
+              _campoBusca(),
               Expanded(child: _corpo()),
             ],
           ),
         ),
       );
 
+  Widget _campoBusca() => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: TextField(
+          controller: _buscaController,
+          onChanged: _vm.buscar,
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: 'Buscar exercício',
+            prefixIcon: const Icon(Icons.search_rounded),
+            suffixIcon: _vm.busca.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: 'Limpar busca',
+                    icon: const Icon(Icons.close_rounded),
+                    onPressed: _limparBusca,
+                  ),
+          ),
+        ),
+      );
+
+  void _limparBusca() {
+    _buscaController.clear();
+    _vm.limparBusca();
+  }
+
   Widget _chipsCategorias() => SizedBox(
         height: 56,
         child: ListView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           children: [
             Padding(
               padding: const EdgeInsets.only(right: 8),
@@ -87,37 +113,110 @@ class _CatalogoPageState extends State<CatalogoPage> {
             detalhe: _vm.mensagemErro ?? 'Erro desconhecido.',
             aoPressionar: _vm.carregar,
           ),
-        EstadoTela.vazio => EstadoMensagem.vazio(
-            titulo: 'Nenhum exercício encontrado',
-            detalhe: 'Tente outra categoria.',
-            textoBotao: 'Ver todos',
-            aoPressionar: () => _vm.selecionarCategoria(null),
-          ),
-        EstadoTela.sucesso => RefreshIndicator(
-            onRefresh: _vm.carregar,
-            child: ListView.separated(
-              itemCount: _vm.exercicios.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, i) {
-                final exercicio = _vm.exercicios[i];
-                final detalhes = [
-                  exercicio.categoria.rotulo,
-                  ...exercicio.musculos.take(2),
-                ].join(' • ');
-                // TODO(Guilherme Valadares): mostrar exercicio.imagemUrl
-                //   (Image.network com errorBuilder) quando existir.
-                return ListTile(
-                  leading: const CircleAvatar(
-                      child: Icon(Icons.fitness_center, size: 20)),
-                  title: Text(exercicio.nome,
-                      maxLines: 1, overflow: TextOverflow.ellipsis),
-                  subtitle: Text(detalhes,
-                      maxLines: 1, overflow: TextOverflow.ellipsis),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _abrirDetalhe(exercicio),
-                );
-              },
-            ),
-          ),
+        EstadoTela.vazio => _vm.busca.trim().isNotEmpty
+            ? EstadoMensagem.vazio(
+                titulo: 'Nenhum exercício encontrado',
+                detalhe: 'Nada com "${_vm.busca.trim()}" nesta lista.',
+                textoBotao: 'Limpar busca',
+                aoPressionar: _limparBusca,
+              )
+            : EstadoMensagem.vazio(
+                titulo: 'Nenhum exercício encontrado',
+                detalhe: 'Tente outra categoria.',
+                textoBotao: 'Ver todos',
+                aoPressionar: () => _vm.selecionarCategoria(null),
+              ),
+        EstadoTela.sucesso => _lista(),
       };
+
+  Widget _lista() {
+    final itens = _vm.exerciciosVisiveis;
+    // Um item extra no fim para o "Carregar mais".
+    final temRodape = _vm.temMais;
+    return RefreshIndicator(
+      onRefresh: _vm.carregar,
+      child: ListView.builder(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        itemCount: itens.length + (temRodape ? 1 : 0),
+        itemBuilder: (context, i) =>
+            i < itens.length ? _itemExercicio(itens[i]) : _rodape(),
+      ),
+    );
+  }
+
+  Widget _itemExercicio(Exercicio exercicio) {
+    final detalhes = [
+      exercicio.categoria.rotulo,
+      ...exercicio.musculos.take(2),
+    ].join(' • ');
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        leading: _miniatura(exercicio),
+        title: Text(exercicio.nome, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: Text(detalhes, maxLines: 1, overflow: TextOverflow.ellipsis),
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: () => _abrirDetalhe(exercicio),
+      ),
+    );
+  }
+
+  // Miniatura quando a wger tem imagem; senão, um ícone.
+  Widget _miniatura(Exercicio exercicio) {
+    final cores = Theme.of(context).colorScheme;
+    final icone = Container(
+      width: 56,
+      height: 56,
+      decoration: BoxDecoration(
+        color: cores.primaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(Icons.fitness_center_rounded, color: cores.primary),
+    );
+    final url = exercicio.imagemUrl;
+    if (url == null) return icone;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Image.network(
+        url,
+        width: 56,
+        height: 56,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => icone,
+        loadingBuilder: (_, filho, progresso) =>
+            progresso == null ? filho : icone,
+      ),
+    );
+  }
+
+  Widget _rodape() => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Column(
+          children: [
+            if (_vm.erroCarregarMais != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  _vm.erroCarregarMais!,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+            if (_vm.carregandoMais)
+              const Padding(
+                padding: EdgeInsets.all(8),
+                child: CircularProgressIndicator(),
+              )
+            else
+              OutlinedButton(
+                onPressed: _vm.carregarMais,
+                child: Text(_vm.erroCarregarMais == null
+                    ? 'Carregar mais'
+                    : 'Tentar novamente'),
+              ),
+          ],
+        ),
+      );
 }

@@ -50,7 +50,8 @@ class Exercicio {
     String nomeMusculo(dynamic m) {
       final mapa = m as Map<String, dynamic>;
       final ingles = (mapa['name_en'] as String? ?? '').trim();
-      return ingles.isNotEmpty ? ingles : (mapa['name'] as String? ?? '');
+      final nome = ingles.isNotEmpty ? ingles : (mapa['name'] as String? ?? '');
+      return traduzirMusculo(nome);
     }
 
     final imagens = (json['images'] as List? ?? const [])
@@ -76,6 +77,40 @@ class Exercicio {
       imagemUrl: principal?['image'] as String?,
     );
   }
+
+  // A wger só devolve os músculos em inglês (name_en) ou em latim (name).
+  static const _musculos = {
+    'Abs': 'Abdômen',
+    'Biceps': 'Bíceps',
+    'Biceps brachii': 'Bíceps',
+    'Biceps femoris': 'Posterior da coxa',
+    'Brachialis': 'Braquial',
+    'Calves': 'Panturrilhas',
+    'Chest': 'Peito',
+    'Glutes': 'Glúteos',
+    'Hamstrings': 'Posterior da coxa',
+    'Lats': 'Dorsais',
+    'Obliques': 'Oblíquos',
+    'Quads': 'Quadríceps',
+    'Quadriceps femoris': 'Quadríceps',
+    'Shoulders': 'Ombros',
+    'Anterior deltoid': 'Ombros',
+    'Traps': 'Trapézio',
+    'Triceps': 'Tríceps',
+    'Triceps brachii': 'Tríceps',
+    'Soleus': 'Sóleo',
+    'Serratus anterior': 'Serrátil',
+    'Gastrocnemius': 'Panturrilhas',
+    'Gluteus maximus': 'Glúteos',
+    'Latissimus dorsi': 'Dorsais',
+    'Obliquus externus abdominis': 'Oblíquos',
+    'Pectoralis major': 'Peito',
+    'Rectus abdominis': 'Abdômen',
+    'Trapezius': 'Trapézio',
+  };
+
+  /// Nome do músculo em português; se não estiver no mapa, devolve o original.
+  static String traduzirMusculo(String nome) => _musculos[nome] ?? nome;
 
   static String _semHtml(String html) => html
       .replaceAll(RegExp(r'<[^>]*>'), ' ')

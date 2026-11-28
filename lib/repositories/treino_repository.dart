@@ -36,27 +36,46 @@ class TreinoRepository {
     PostgrestFilterBuilder<PostgrestList> consulta,
     TreinoFiltro filtro,
   ) {
-    // TODO(João Vitor Araújo): implementar os filtros na consulta:
-    //   if (filtro.busca.trim().isNotEmpty) consulta = consulta.ilike('nome', '%${filtro.busca.trim()}%');
-    //   if (filtro.grupoMuscular != null) consulta = consulta.eq('grupo_muscular', filtro.grupoMuscular!.valor);
-    //   if (filtro.diaSemana != null) consulta = consulta.eq('dia_semana', filtro.diaSemana!);
-    // Critério de pronto: filtrando "peito" no app, só voltam treinos de peito
-    // (conferir na aba Network/console que o filtro foi para a URL do Supabase).
+    // Cada filtro vira um parâmetro na URL do Supabase, por exemplo
+    // /rest/v1/treinos?nome=ilike.%25peito%25&grupo_muscular=eq.peito&dia_semana=eq.1
+    // Ou seja: quem filtra é o banco, não um where na lista do Dart.
+    final busca = filtro.busca.trim();
+    if (busca.isNotEmpty) {
+      consulta = consulta.ilike('nome', '%$busca%');
+    }
+    final grupo = filtro.grupoMuscular;
+    if (grupo != null) consulta = consulta.eq('grupo_muscular', grupo.valor);
+    final dia = filtro.diaSemana;
+    if (dia != null) consulta = consulta.eq('dia_semana', dia);
     return consulta;
   }
 
+  /// Cadastra um treino e devolve a linha gravada (com id e criado_por_email,
+  /// que o banco preenche).
   Future<Treino> criar(Treino treino) async {
-    // TODO(Pedro Lucas): insert(treino.toMap()).select().single() e devolver Treino.fromMap.
-    throw UnimplementedError('TODO(Pedro Lucas): TreinoRepository.criar');
+    final linha =
+        await _supabase.from(tabela).insert(treino.toMap()).select().single();
+    return Treino.fromMap(linha);
   }
 
+  /// Atualiza o treino pelo id e devolve a linha atualizada.
   Future<Treino> atualizar(Treino treino) async {
-    // TODO(Pedro Lucas): update(treino.toMap()).eq('id', treino.id!).select().single().
-    throw UnimplementedError('TODO(Pedro Lucas): TreinoRepository.atualizar');
+    final id = treino.id;
+    if (id == null) {
+      throw ArgumentError('Só dá para atualizar um treino que já tem id.');
+    }
+    final linha = await _supabase
+        .from(tabela)
+        .update(treino.toMap())
+        .eq('id', id)
+        .select()
+        .single();
+    return Treino.fromMap(linha);
   }
 
+  /// Exclui o treino pelo id. Os exercícios ligados a ele (tabela
+  /// exercicios_do_treino) saem juntos pelo "on delete cascade" do schema.
   Future<void> excluir(int id) async {
-    // TODO(Pedro Lucas): delete().eq('id', id).
-    throw UnimplementedError('TODO(Pedro Lucas): TreinoRepository.excluir');
+    await _supabase.from(tabela).delete().eq('id', id);
   }
 }

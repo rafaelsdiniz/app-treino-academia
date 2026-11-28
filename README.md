@@ -57,6 +57,8 @@ lib/
 supabase/
 ├── schema.sql                tabelas, RLS e políticas
 └── seed.sql                  treinos de exemplo
+test/                         testes de models, viewmodels e telas (sem internet; ver test/fakes.dart)
+docs/                         roteiros das apresentações e prints
 ```
 
 Regras do MVVM neste projeto: a View só desenha e repassa ações ao ViewModel, e também faz a navegação (`Navigator`). O ViewModel não conhece widgets. Só os repositories e services falam com o Supabase e com a wger.
