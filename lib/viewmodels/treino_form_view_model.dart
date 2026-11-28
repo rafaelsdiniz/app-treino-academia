@@ -23,17 +23,26 @@ class TreinoFormViewModel extends ChangeNotifier {
   // ---------- Validações (usadas no TextFormField.validator) ----------
 
   String? validarNome(String? valor) {
-    // TODO(Pedro Lucas): obrigatório, 2 a 80 caracteres (igual ao CHECK do banco).
+    final nome = valor?.trim() ?? '';
+    if (nome.isEmpty) return 'Informe o nome do treino.';
+    if (nome.runes.length < 2 || nome.runes.length > 80) {
+      return 'Use de 2 a 80 caracteres.';
+    }
     return null;
   }
 
   String? validarDuracao(String? valor) {
-    // TODO(Pedro Lucas): número inteiro entre 5 e 300.
+    final minutos = int.tryParse(valor?.trim() ?? '', radix: 10);
+    if (minutos == null || minutos < 5 || minutos > 300) {
+      return 'Informe um número inteiro de 5 a 300 minutos.';
+    }
     return null;
   }
 
   String? validarObservacoes(String? valor) {
-    // TODO(Pedro Lucas): opcional, no máximo 500 caracteres.
+    if ((valor?.trim().runes.length ?? 0) > 500) {
+      return 'Use até 500 caracteres nas observações.';
+    }
     return null;
   }
 
