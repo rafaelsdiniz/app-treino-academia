@@ -36,12 +36,17 @@ class TreinoRepository {
     PostgrestFilterBuilder<PostgrestList> consulta,
     TreinoFiltro filtro,
   ) {
-    // TODO(João Vitor Araújo): implementar os filtros na consulta:
-    //   if (filtro.busca.trim().isNotEmpty) consulta = consulta.ilike('nome', '%${filtro.busca.trim()}%');
-    //   if (filtro.grupoMuscular != null) consulta = consulta.eq('grupo_muscular', filtro.grupoMuscular!.valor);
-    //   if (filtro.diaSemana != null) consulta = consulta.eq('dia_semana', filtro.diaSemana!);
-    // Critério de pronto: filtrando "peito" no app, só voltam treinos de peito
-    // (conferir na aba Network/console que o filtro foi para a URL do Supabase).
+    // Cada filtro vira um parâmetro na URL do Supabase, por exemplo
+    // /rest/v1/treinos?nome=ilike.%25peito%25&grupo_muscular=eq.peito&dia_semana=eq.1
+    // Ou seja: quem filtra é o banco, não um where na lista do Dart.
+    final busca = filtro.busca.trim();
+    if (busca.isNotEmpty) {
+      consulta = consulta.ilike('nome', '%$busca%');
+    }
+    final grupo = filtro.grupoMuscular;
+    if (grupo != null) consulta = consulta.eq('grupo_muscular', grupo.valor);
+    final dia = filtro.diaSemana;
+    if (dia != null) consulta = consulta.eq('dia_semana', dia);
     return consulta;
   }
 

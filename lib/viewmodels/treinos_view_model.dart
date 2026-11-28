@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import 'package:app_treino_academia/models/treino.dart';
@@ -38,12 +40,27 @@ class TreinosViewModel extends ChangeNotifier {
 
   /// Troca o filtro e consulta o Supabase de novo (requisito 7).
   Future<void> aplicarFiltro(TreinoFiltro novo) {
+    _debounce?.cancel();
     filtro = novo;
     return carregar();
   }
 
-  // TODO(João Vitor Araújo): limparFiltros() e, na busca por texto, esperar
-  //   ~400 ms depois da última tecla (debounce com Timer) antes de consultar.
+  /// Desliga todos os filtros e volta a listar tudo.
+  Future<void> limparFiltros() => aplicarFiltro(const TreinoFiltro());
+
+  /// Espera da busca por texto: só consulta 400 ms depois da última tecla,
+  /// para não mandar uma requisição ao Supabase a cada letra digitada.
+  static const esperaBusca = Duration(milliseconds: 400);
+  Timer? _debounce;
+
+  /// Busca por nome direto na lista (campo acima dos cards).
+  void buscar(String texto) {
+    _debounce?.cancel();
+    _debounce = Timer(esperaBusca, () {
+      final novo = filtro.copyWith(busca: texto);
+      if (novo != filtro) aplicarFiltro(novo);
+    });
+  }
 
   /// Ids dos treinos sendo excluídos agora (a View desabilita o item).
   final Set<int> excluindo = {};
@@ -80,6 +97,7 @@ class TreinosViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _descartado = true;
     super.dispose();
   }

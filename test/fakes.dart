@@ -20,6 +20,7 @@ class TreinoRepositoryFalso extends TreinoRepository {
 
   int _proximoId = 100;
   final List<String> chamadas = [];
+  TreinoFiltro? ultimoFiltro;
 
   void _talvezFalhar() {
     if (erro != null) throw erro!;
@@ -29,8 +30,17 @@ class TreinoRepositoryFalso extends TreinoRepository {
   Future<List<Treino>> listar(
       {TreinoFiltro filtro = const TreinoFiltro()}) async {
     chamadas.add('listar');
+    ultimoFiltro = filtro;
     _talvezFalhar();
-    return List.of(treinos);
+    // Imita o que o Supabase faria com os filtros da consulta.
+    final busca = filtro.busca.trim().toLowerCase();
+    return treinos
+        .where((t) => busca.isEmpty || t.nome.toLowerCase().contains(busca))
+        .where((t) =>
+            filtro.grupoMuscular == null ||
+            t.grupoMuscular == filtro.grupoMuscular)
+        .where((t) => filtro.diaSemana == null || t.diaSemana == filtro.diaSemana)
+        .toList();
   }
 
   @override

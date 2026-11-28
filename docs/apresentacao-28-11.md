@@ -6,7 +6,7 @@ Tempo estimado: 10 a 12 minutos. Um computador só, com o app já aberto e logad
 ## Antes de começar (30 min antes)
 
 - [ ] `git switch main && git pull` (ou `develop`, se a `main` ainda não tiver o merge).
-- [ ] `flutter pub get` e `flutter test` (39 testes passando).
+- [ ] `flutter pub get` e `flutter test` (58 testes passando).
 - [ ] `env.json` na raiz do projeto (pedir ao Rafael em mensagem privada).
 - [ ] Rodar: `flutter run -d chrome --web-port 3000 --dart-define-from-file=env.json`.
 - [ ] Abas abertas no navegador: o app, o painel do Supabase (Authentication > Users,
@@ -43,6 +43,14 @@ Tempo estimado: 10 a 12 minutos. Um computador só, com o app já aberto e logad
 - Arquivos: `repositories/treino_repository.dart` (`listar`, `criar`, `atualizar`, `excluir`),
   `viewmodels/treino_form_view_model.dart` (validações), `views/treinos/*`.
 
+### 3b. Bônus: filtros na consulta (João Vitor, ~1 min) – requisito 7 (adiantado de 05/12)
+- Ícone de filtro > escolher "Peito" > Aplicar: só treinos de peito, e o ícone mostra o número 1.
+- Digitar "treino" na busca: a consulta sai 400 ms depois da última tecla.
+- **DevTools > Network**, filtrar por `treinos`: a URL tem `grupo_muscular=eq.peito` e `nome=ilike.%25treino%25`
+  (quem filtra é o Supabase, não a lista no Dart). Guardar esse print.
+- Escolher um dia sem treino: estado vazio com o botão "Limpar filtros".
+- Arquivo: `TreinoRepository.aplicarFiltros`.
+
 ### 4. Segurança (Rafael, ~2 min) – requisito 6
 - No Supabase, **Authentication > Policies**: RLS ligado em `treinos`, 4 políticas só para `authenticated`.
 - No terminal, sem login (só com a publishable key):
@@ -71,6 +79,7 @@ Tempo estimado: 10 a 12 minutos. Um computador só, com o app já aberto e logad
 | Por que todos veem os mesmos treinos? | O repository não filtra por usuário e as políticas usam `using (true)` para `authenticated`. |
 | O que impede um usuário sem login? | RLS + políticas só para `authenticated` + `revoke` do papel `anon`. O `curl` mostra isso. |
 | Publishable key x secret key? | A publishable vai no app e só tem o que o RLS deixa. A secret ignora o RLS e nunca sai do servidor. |
+| O filtro é feito no app ou no banco? | No banco: `aplicarFiltros` acrescenta `ilike`/`eq` na consulta, e a URL `/rest/v1/treinos?...` mostra isso. O teste `test/repositories/treino_repository_test.dart` confere a URL. |
 | Como evita salvar duas vezes? | Botão desabilitado enquanto `salvando` e o ViewModel ignora uma segunda chamada. Na exclusão, o id fica em `excluindo`. |
 
 ## Se algo der errado

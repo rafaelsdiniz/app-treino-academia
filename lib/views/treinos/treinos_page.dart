@@ -21,17 +21,20 @@ class TreinosPage extends StatefulWidget {
 
 class _TreinosPageState extends State<TreinosPage> {
   late final TreinosViewModel _vm;
+  final _buscaController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _vm = TreinosViewModel(widget.repositorio)
-      ..addListener(_mostrarMensagem)
-      ..carregar();
+    // Primeiro atribui o _vm, depois carrega: carregar() já notifica e
+    // _mostrarMensagem usa o _vm.
+    _vm = TreinosViewModel(widget.repositorio)..addListener(_mostrarMensagem);
+    _vm.carregar();
   }
 
   @override
   void dispose() {
+    _buscaController.dispose();
     _vm
       ..removeListener(_mostrarMensagem)
       ..dispose();
@@ -69,7 +72,17 @@ class _TreinosPageState extends State<TreinosPage> {
 
   Future<void> _abrirFiltros() async {
     final novo = await mostrarFiltroTreinos(context, _vm.filtro);
-    if (novo != null) await _vm.aplicarFiltro(novo);
+    if (novo == null) return;
+    // "Limpar" no painel também apaga o texto da busca.
+    if (_buscaController.text.trim() != novo.busca) {
+      _buscaController.text = novo.busca;
+    }
+    await _vm.aplicarFiltro(novo);
+  }
+
+  Future<void> _limparFiltros() {
+    _buscaController.clear();
+    return _vm.limparFiltros();
   }
 
   @override
@@ -77,12 +90,23 @@ class _TreinosPageState extends State<TreinosPage> {
         appBar: AppBar(
           title: const Text('Treinos'),
           actions: [
-            // TODO(João Vitor Araújo): Badge com a quantidade de filtros ativos.
-            IconButton(
-              tooltip: 'Filtrar',
-              icon: const Icon(Icons.filter_list),
-              onPressed: _abrirFiltros,
+            // Badge com quantos filtros estão ligados (some quando é 0).
+            ListenableBuilder(
+              listenable: _vm,
+              builder: (context, _) {
+                final ativos = _vm.filtro.quantidadeAtivos;
+                return IconButton(
+                  tooltip: 'Filtrar',
+                  onPressed: _abrirFiltros,
+                  icon: Badge.count(
+                    count: ativos,
+                    isLabelVisible: ativos > 0,
+                    child: const Icon(Icons.filter_list_rounded),
+                  ),
+                );
+              },
             ),
+            const SizedBox(width: 8),
           ],
         ),
         floatingActionButton: FloatingActionButton.extended(
@@ -92,19 +116,55 @@ class _TreinosPageState extends State<TreinosPage> {
         ),
         body: ListenableBuilder(
           listenable: _vm,
-          builder: (context, _) => switch (_vm.estado) {
+          builder: (context, _) => Column(
+            children: [
+              _campoBusca(),
+              Expanded(child: _corpo()),
+            ],
+          ),
+        ),
+      );
+
+  Widget _campoBusca() => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: TextField(
+          controller: _buscaController,
+          onChanged: _vm.buscar,
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: 'Buscar treino pelo nome',
+            prefixIcon: const Icon(Icons.search_rounded),
+            suffixIcon: _buscaController.text.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: 'Limpar busca',
+                    icon: const Icon(Icons.close_rounded),
+                    onPressed: () {
+                      _buscaController.clear();
+                      _vm.aplicarFiltro(_vm.filtro.copyWith(busca: ''));
+                    },
+                  ),
+          ),
+        ),
+      );
+
+  Widget _corpo() => switch (_vm.estado) {
             EstadoTela.carregando => const EstadoCarregando(),
             EstadoTela.erro => EstadoMensagem.erro(
                 detalhe: _vm.mensagemErro ?? 'Erro desconhecido.',
                 aoPressionar: _vm.carregar,
               ),
-            EstadoTela.vazio => EstadoMensagem.vazio(
-                titulo: _vm.filtro.vazio
-                    ? 'Nenhum treino cadastrado'
-                    : 'Nenhum treino com esses filtros',
-                textoBotao: 'Cadastrar treino',
-                aoPressionar: () => _abrirFormulario(),
-              ),
+            EstadoTela.vazio => _vm.filtro.vazio
+                ? EstadoMensagem.vazio(
+                    titulo: 'Nenhum treino cadastrado',
+                    textoBotao: 'Cadastrar treino',
+                    aoPressionar: () => _abrirFormulario(),
+                  )
+                : EstadoMensagem.vazio(
+                    titulo: 'Nenhum treino com esses filtros',
+                    textoBotao: 'Limpar filtros',
+                    aoPressionar: _limparFiltros,
+                  ),
             EstadoTela.sucesso => RefreshIndicator(
                 onRefresh: _vm.carregar,
                 child: ListView.builder(
@@ -113,9 +173,7 @@ class _TreinosPageState extends State<TreinosPage> {
                   itemBuilder: (context, i) => _itemTreino(_vm.treinos[i]),
                 ),
               ),
-          },
-        ),
-      );
+          };
 
   Widget _itemTreino(Treino treino) {
     final tema = Theme.of(context);
