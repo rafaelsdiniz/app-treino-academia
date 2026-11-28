@@ -2,7 +2,7 @@
 
 Programação para Dispositivos Móveis I – Unitins 2026-2
 Grupo: **Rafael Diniz, Pedro Lucas, Guilherme Valadares, João Vitor Araújo**
-Plano escrito em 25/11/2026. Última atualização: 25/11/2026, 23h (parte do Rafael que destrava o grupo concluída).
+Plano escrito em 25/11/2026. Última atualização: 27/11/2026 (CRUD de treinos, detalhe, sobre e roteiro de 28/11 prontos na `develop`; falta testar contra o Supabase real).
 
 ---
 
@@ -21,7 +21,7 @@ Depois do prazo interno só entram correções de erro, nada de funcionalidade n
 
 ## 2. O que já está pronto (base)
 
-O repositório começou do zero em 25/11. A base já compila (`flutter analyze` sem problemas, `flutter test` com 11 testes passando) e contém:
+O repositório começou do zero em 25/11. A base já compila (`flutter analyze` sem problemas; hoje `flutter test` tem 39 testes passando) e contém:
 
 - Projeto `flutter create --platforms=android,web`, pacote `app_treino_academia`, org `br.edu.unitins`.
 - Dependências do tutorial: `supabase_flutter`, `shared_preferences`, `material_ui` (todos os imports usam `package:material_ui/material_ui.dart`) e `http`.
@@ -94,18 +94,18 @@ Regra para todos: **uma branch por tarefa**, PR para `main` (seção 6). Antes d
 Arquivos: `lib/repositories/treino_repository.dart` (só `criar`, `atualizar`, `excluir`), `lib/viewmodels/treino_form_view_model.dart`, `lib/viewmodels/treinos_view_model.dart` (só `excluir`), `lib/views/treinos/treino_form_page.dart`, `lib/views/treinos/treinos_page.dart` (só `_itemTreino`).
 
 **Pode começar já, sem o Supabase**
-- [ ] `feat/validacoes-treino`: implementar `validarNome` (obrigatório, 2 a 80), `validarDuracao` (inteiro de 5 a 300) e `validarObservacoes` (até 500) no `TreinoFormViewModel`. Teste em `test/viewmodels/treino_form_view_model_test.dart` (para criar o ViewModel no teste: `TreinoRepository(SupabaseClient('http://localhost', 'chave-falsa'))`). Pronto quando os testes passarem.
-- [ ] `feat/form-treino`: montar a `TreinoFormPage` (Form, TextFormField, 2 DropdownButtonFormField, botão Salvar desabilitado enquanto `salvando`). Em edição, preencher os campos com `widget.original`. Pronto quando não salvar com campo inválido e não der overflow com o teclado aberto.
+- [x] `feat/validacoes-treino`: implementar `validarNome` (obrigatório, 2 a 80), `validarDuracao` (inteiro de 5 a 300) e `validarObservacoes` (até 500) no `TreinoFormViewModel`. Teste em `test/viewmodels/treino_form_view_model_test.dart` (para criar o ViewModel no teste: `TreinoRepository(SupabaseClient('http://localhost', 'chave-falsa'))`). Pronto quando os testes passarem.
+- [x] `feat/form-treino`: montar a `TreinoFormPage` (Form, TextFormField, 2 DropdownButtonFormField, botão Salvar desabilitado enquanto `salvando`). Em edição, preencher os campos com `widget.original`. Pronto quando não salvar com campo inválido e não der overflow com o teclado aberto.
 
 **Até 27/11 às 22h (precisa do `env.json` do Rafael)**
-- [ ] `feat/crud-repository`: implementar `criar` (`insert(...).select().single()`), `atualizar` (`update(...).eq('id', ...)`) e `excluir` (`delete().eq('id', ...)`). Pronto quando as mudanças feitas no app aparecerem no Table Editor do Supabase.
-- [ ] `feat/lista-treinos`: trocar o `ListTile` de `_itemTreino` por um Card com grupo, dia e duração; menu com "Editar" (abre o formulário com o treino) e "Excluir" (AlertDialog "Tem certeza?" na View, depois `_vm.excluir`). Implementar `TreinosViewModel.excluir` com SnackBar de sucesso ou erro.
+- [x] `feat/crud-repository`: implementar `criar` (`insert(...).select().single()`), `atualizar` (`update(...).eq('id', ...)`) e `excluir` (`delete().eq('id', ...)`). Pronto quando as mudanças feitas no app aparecerem no Table Editor do Supabase.
+- [x] `feat/lista-treinos`: trocar o `ListTile` de `_itemTreino` por um Card com grupo, dia e duração; menu com "Editar" (abre o formulário com o treino) e "Excluir" (AlertDialog "Tem certeza?" na View, depois `_vm.excluir`). Implementar `TreinosViewModel.excluir` com SnackBar de sucesso ou erro.
 - [ ] Testar com 2 contas diferentes: o treino criado por uma aparece para a outra (dados compartilhados).
 - [ ] Revisar e aprovar os PRs do João Vitor (os filtros mexem no repository).
 
 **Até 04/12 às 22h**
-- [ ] Mensagens amigáveis para `PostgrestException` (sem internet, violação de CHECK) no formulário e na lista.
-- [ ] Impedir duplo toque em Salvar e Excluir.
+- [x] Mensagens amigáveis para `PostgrestException` (sem internet, violação de CHECK) no formulário e na lista.
+- [x] Impedir duplo toque em Salvar e Excluir.
 - [ ] Mandar para o João os prints de lista, formulário com erro de validação, edição e confirmação de exclusão.
 
 ### 4.3 Guilherme Valadares – API wger (requisito 3)
@@ -133,11 +133,11 @@ Não depende do Supabase: dá para começar hoje.
 Arquivos: `lib/repositories/treino_repository.dart` (só `aplicarFiltros`), `lib/models/treino_filtro.dart`, `lib/views/treinos/filtro_treinos_sheet.dart`, `lib/views/treinos/treino_detalhe_page.dart`, `lib/views/perfil/*`, `lib/viewmodels/treinos_view_model.dart` (só `limparFiltros`/debounce), `README.md`, `docs/prints/`.
 
 **Até 27/11 às 22h**
-- [ ] `feat/detalhe-treino`: completar a `TreinoDetalhePage` (nome, chips de grupo e dia, duração, observações, "Cadastrado por" e data). Botão "Editar" abre `Rotas.treinoForm` e, se voltar `true`, faz `Navigator.pop(context, true)`.
-- [ ] `feat/sobre`: completar a `SobrePage` (disciplina, integrantes, link do repositório, crédito da wger).
+- [x] `feat/detalhe-treino`: completar a `TreinoDetalhePage` (nome, chips de grupo e dia, duração, observações, "Cadastrado por" e data). Botão "Editar" abre `Rotas.treinoForm` e, se voltar `true`, faz `Navigator.pop(context, true)`.
+- [x] `feat/sobre`: completar a `SobrePage` (disciplina, integrantes, link do repositório, crédito da wger).
 - [ ] Revisar o overflow de todas as telas no Chrome com DevTools em modo celular (360x640), com o teclado aberto e na horizontal. Abrir uma issue para cada problema e marcar o dono da tela.
 - [ ] Criar `docs/prints/` e começar os prints (login, catálogo, perfil).
-- [ ] Roteiro da apresentação de 28/11: ordem da demonstração, quem fala cada requisito e o que mostrar no painel do Supabase (Users, Table Editor, políticas de RLS).
+- [x] Roteiro da apresentação de 28/11 (em [`docs/apresentacao-28-11.md`](docs/apresentacao-28-11.md)): ordem da demonstração, quem fala cada requisito e o que mostrar no painel do Supabase (Users, Table Editor, políticas de RLS).
 - [ ] Revisar e aprovar os PRs do Guilherme.
 
 **Até 04/12 às 22h – requisito 7**
