@@ -46,17 +46,17 @@ class TreinoRepository {
   }
 
   Future<Treino> criar(Treino treino) async {
-    // TODO(Pedro Lucas): insert(treino.toMap()).select().single() e devolver Treino.fromMap.
-    throw UnimplementedError('TODO(Pedro Lucas): TreinoRepository.criar');
+    final linha = await _supabase.from(tabela).insert(treino.toMap()).select().single();
+    return Treino.fromMap(linha);
   }
 
   Future<Treino> atualizar(Treino treino) async {
-    // TODO(Pedro Lucas): update(treino.toMap()).eq('id', treino.id!).select().single().
-    throw UnimplementedError('TODO(Pedro Lucas): TreinoRepository.atualizar');
+    final linha = await _supabase.from(tabela)
+        .update(treino.toMap()).eq('id', treino.id!).select().single();
+    return Treino.fromMap(linha);
   }
 
   Future<void> excluir(int id) async {
-    // TODO(Pedro Lucas): delete().eq('id', id).
-    throw UnimplementedError('TODO(Pedro Lucas): TreinoRepository.excluir');
+    await _supabase.from(tabela).delete().eq('id', id).select('id').single();
   }
 }
