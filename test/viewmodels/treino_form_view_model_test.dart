@@ -32,6 +32,8 @@ void main() {
     test('2 a 80 caracteres, sem contar espaços nas pontas', () {
       expect(vm.validarNome(' A '), isNotNull);
       expect(vm.validarNome('AB'), isNull);
+      expect(vm.validarNome('💪'), isNotNull);
+      expect(vm.validarNome('💪' * 80), isNull);
       expect(vm.validarNome('A' * 80), isNull);
       expect(vm.validarNome('A' * 81), isNotNull);
     });
@@ -41,6 +43,7 @@ void main() {
     test('obrigatória e numérica', () {
       expect(vm.validarDuracao(''), isNotNull);
       expect(vm.validarDuracao('abc'), isNotNull);
+      expect(vm.validarDuracao('0x10'), isNotNull);
       expect(vm.validarDuracao('45.5'), isNotNull);
     });
     test('entre 5 e 300 minutos', () {
@@ -54,6 +57,7 @@ void main() {
   test('validarObservacoes: opcional, até 500 caracteres', () {
     expect(vm.validarObservacoes(null), isNull);
     expect(vm.validarObservacoes(''), isNull);
+    expect(vm.validarObservacoes('💪' * 500), isNull);
     expect(vm.validarObservacoes('x' * 500), isNull);
     expect(vm.validarObservacoes('x' * 501), isNotNull);
   });

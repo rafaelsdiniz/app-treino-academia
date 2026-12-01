@@ -91,6 +91,6 @@ class TreinoRepository {
   /// Exclui o treino pelo id. Os exercícios ligados a ele (tabela
   /// exercicios_do_treino) saem juntos pelo "on delete cascade" do schema.
   Future<void> excluir(int id) async {
-    await _supabase.from(tabela).delete().eq('id', id);
+    await _supabase.from(tabela).delete().eq('id', id).select('id').single();
   }
 }
