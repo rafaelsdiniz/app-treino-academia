@@ -32,7 +32,8 @@ void main() {
     final cliente = MockClient((req) async {
       requisicoes.add(req);
       final corpo = switch (req.method) {
-        'DELETE' => '',
+        // excluir pede a linha apagada de volta (.select().single()).
+        'DELETE' => jsonEncode({'id': 9}),
         'GET' => jsonEncode([linha]),
         _ => jsonEncode(linha),
       };
