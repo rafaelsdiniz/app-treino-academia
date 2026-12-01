@@ -34,10 +34,11 @@ class TreinoFormViewModel extends ChangeNotifier {
   String? validarNome(String? valor) {
     final nome = valor?.trim() ?? '';
     if (nome.isEmpty) return 'Informe o nome do treino.';
-    if (nome.length < nomeMinimo) {
+    final tamanho = nome.runes.length;
+    if (tamanho < nomeMinimo) {
       return 'O nome precisa ter pelo menos $nomeMinimo caracteres.';
     }
-    if (nome.length > nomeMaximo) {
+    if (tamanho > nomeMaximo) {
       return 'O nome pode ter no máximo $nomeMaximo caracteres.';
     }
     return null;
@@ -46,7 +47,7 @@ class TreinoFormViewModel extends ChangeNotifier {
   String? validarDuracao(String? valor) {
     final texto = valor?.trim() ?? '';
     if (texto.isEmpty) return 'Informe a duração em minutos.';
-    final minutos = int.tryParse(texto);
+    final minutos = int.tryParse(texto, radix: 10);
     if (minutos == null) return 'Use só números inteiros.';
     if (minutos < duracaoMinima || minutos > duracaoMaxima) {
       return 'A duração deve ficar entre $duracaoMinima e $duracaoMaxima minutos.';
@@ -55,7 +56,7 @@ class TreinoFormViewModel extends ChangeNotifier {
   }
 
   String? validarObservacoes(String? valor) {
-    if ((valor?.trim().length ?? 0) > observacoesMaximo) {
+    if ((valor?.trim().runes.length ?? 0) > observacoesMaximo) {
       return 'As observações podem ter no máximo $observacoesMaximo caracteres.';
     }
     return null;
