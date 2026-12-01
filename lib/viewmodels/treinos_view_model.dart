@@ -45,6 +45,24 @@ class TreinosViewModel extends ChangeNotifier {
     return carregar();
   }
 
+  /// true enquanto o banco monta o plano sugerido.
+  bool montandoPlano = false;
+
+  /// Cria os 5 treinos do plano sugerido (conta sem treinos) e recarrega.
+  Future<void> usarPlanoSugerido() async {
+    if (montandoPlano) return;
+    montandoPlano = true;
+    _notificar();
+    try {
+      await _repositorio.usarPlanoSugerido();
+      mensagem = 'Plano de segunda a sexta pronto. Ajuste do seu jeito!';
+    } catch (e) {
+      mensagem = mensagemAmigavel(e, acao: 'montar o plano sugerido');
+    }
+    montandoPlano = false;
+    await carregar();
+  }
+
   /// Desliga todos os filtros e volta a listar tudo.
   Future<void> limparFiltros() => aplicarFiltro(const TreinoFiltro());
 

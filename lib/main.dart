@@ -7,6 +7,7 @@ import 'package:app_treino_academia/config/rotas.dart';
 import 'package:app_treino_academia/config/tema.dart';
 import 'package:app_treino_academia/views/auth/auth_gate.dart';
 import 'package:app_treino_academia/views/config_ausente_page.dart';
+import 'package:app_treino_academia/views/splash_gate.dart';
 
 /// Ponto de entrada. As chaves do Supabase NÃO ficam aqui: vêm de
 /// --dart-define-from-file=env.json (ver lib/config/env.dart e README).
@@ -44,7 +45,7 @@ class TreinoApp extends StatelessWidget {
         title: 'muque',
         theme: Tema.claro,
         darkTheme: Tema.escuro,
-        home: AuthGate(deps: deps),
+        home: SplashGate(child: AuthGate(deps: deps)),
         onGenerateRoute: (settings) => Rotas.gerar(settings, deps),
       );
 }

@@ -1,35 +1,82 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:app_treino_academia/config/capas.dart';
+import 'package:app_treino_academia/config/icones.dart';
+import 'package:app_treino_academia/config/rotas.dart';
 import 'package:app_treino_academia/models/exercicio.dart';
+import 'package:app_treino_academia/models/exercicio_do_treino.dart';
+import 'package:app_treino_academia/repositories/treino_repository.dart';
+import 'package:app_treino_academia/views/catalogo/escolher_treino_sheet.dart';
+import 'package:app_treino_academia/views/widgets/barra_topo.dart';
 
-/// VIEW: detalhe de um exercício da wger.
+/// VIEW: detalhe de um exercício da wger, com o atalho "Adicionar a um
+/// treino" (escolhe o treino e abre o formulário já com o nome).
 class ExercicioDetalhePage extends StatelessWidget {
-  const ExercicioDetalhePage({super.key, required this.exercicio});
+  const ExercicioDetalhePage({
+    super.key,
+    required this.exercicio,
+    this.treinos,
+  });
 
   final Exercicio exercicio;
+
+  /// Sem ele (testes), o botão "Adicionar a um treino" não aparece.
+  final TreinoRepository? treinos;
+
+  Future<void> _adicionarATreino(BuildContext context) async {
+    final repositorio = treinos!;
+    final treino = await escolherTreino(
+      context,
+      repositorio: repositorio,
+      exercicio: exercicio,
+    );
+    if (treino == null || !context.mounted) return;
+    await Navigator.pushNamed(
+      context,
+      Rotas.exercicioDoTreinoForm,
+      arguments: ExercicioDoTreino(
+        treinoId: treino.id!,
+        nome: exercicio.nome,
+        wgerExercicioId: exercicio.id,
+        ordem: treino.quantidadeExercicios,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Exercício'),
-      ),
+      appBar: const BarraTopo(titulo: 'Exercício'),
+      bottomNavigationBar: treinos == null
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: FilledButton.icon(
+                  onPressed: () => _adicionarATreino(context),
+                  icon: const Icon(CupertinoIcons.add, size: 18),
+                  label: const Text('Adicionar a um treino'),
+                ),
+              ),
+            ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _imagem(context),
+            _capa(),
             Text(exercicio.nome, style: tema.textTheme.headlineSmall),
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerLeft,
               child: Chip(
-                avatar: const Icon(Icons.category_rounded, size: 18),
+                avatar: _iconeCategoria(exercicio.categoria.rotulo),
                 label: Text(exercicio.categoria.rotulo),
               ),
             ),
             const SizedBox(height: 16),
+            if (exercicio.imagemUrl != null) _demonstracao(context),
             _secao(
               context,
               'Descrição',
@@ -45,8 +92,9 @@ class ExercicioDetalhePage extends StatelessWidget {
             Text(
               'Dados: wger.de – CC-BY-SA',
               textAlign: TextAlign.center,
-              style: tema.textTheme.bodySmall
-                  ?.copyWith(color: tema.colorScheme.onSurfaceVariant),
+              style: tema.textTheme.bodySmall?.copyWith(
+                color: tema.colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -54,45 +102,46 @@ class ExercicioDetalhePage extends StatelessWidget {
     );
   }
 
-  Widget _imagem(BuildContext context) {
-    final cores = Theme.of(context).colorScheme;
-    final vazia = Container(
-      height: 200,
-      alignment: Alignment.center,
-      color: cores.primaryContainer,
-      child: Icon(Icons.fitness_center_rounded, size: 64, color: cores.primary),
-    );
-    final url = exercicio.imagemUrl;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+  Widget _iconeCategoria(String rotulo) =>
+      IconeDesenhado(Icones.doCategoriaWger(rotulo), tamanho: 18, forte: true);
+
+  // O Hero liga essa capa à do cartão na lista do catálogo.
+  Widget _capa() => Padding(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: Hero(
+      tag: 'exercicio-${exercicio.id}',
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: url == null
-            ? vazia
-            : Image.network(
-                url,
-                height: 200,
-                width: double.infinity,
-                // contain: a imagem inteira aparece, sem cortar o exercício.
-                fit: BoxFit.contain,
-                errorBuilder: (_, _, _) => vazia,
-                loadingBuilder: (_, filho, progresso) => progresso == null
-                    ? filho
-                    : SizedBox(
-                        height: 200,
-                        child: Center(
-                          child: CircularProgressIndicator(
-                            value: progresso.expectedTotalBytes == null
-                                ? null
-                                : progresso.cumulativeBytesLoaded /
-                                    progresso.expectedTotalBytes!,
-                          ),
-                        ),
-                      ),
-              ),
+        borderRadius: BorderRadius.circular(20),
+        child: Image.asset(
+          Capas.daCategoriaWger(exercicio.categoria.rotulo),
+          height: 220,
+          width: double.infinity,
+          fit: BoxFit.cover,
+        ),
       ),
-    );
-  }
+    ),
+  );
+
+  /// Ilustração do movimento vinda da wger (nem todo exercício tem).
+  Widget _demonstracao(BuildContext context) => _secao(
+    context,
+    'Demonstração',
+    child: Image.network(
+      exercicio.imagemUrl!,
+      height: 200,
+      width: double.infinity,
+      // contain: a imagem inteira aparece, sem cortar o exercício.
+      fit: BoxFit.contain,
+      errorBuilder: (_, _, _) =>
+          const Text('Não foi possível carregar a demonstração.'),
+      loadingBuilder: (_, filho, progresso) => progresso == null
+          ? filho
+          : const SizedBox(
+              height: 200,
+              child: Center(child: CupertinoActivityIndicator()),
+            ),
+    ),
+  );
 
   Widget _secao(BuildContext context, String titulo, {required Widget child}) =>
       Padding(
@@ -114,15 +163,15 @@ class ExercicioDetalhePage extends StatelessWidget {
 
   Widget _secaoChips(BuildContext context, String titulo, List<String> itens) =>
       itens.isEmpty
-          ? const SizedBox.shrink()
-          : _secao(
-              context,
-              titulo,
-              // Wrap quebra linha sozinho: sem overflow em tela pequena.
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [for (final item in itens) Chip(label: Text(item))],
-              ),
-            );
+      ? const SizedBox.shrink()
+      : _secao(
+          context,
+          titulo,
+          // Wrap quebra linha sozinho: sem overflow em tela pequena.
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [for (final item in itens) Chip(label: Text(item))],
+          ),
+        );
 }
