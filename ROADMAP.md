@@ -2,7 +2,7 @@
 
 Programação para Dispositivos Móveis I – Unitins 2026-2
 Grupo: **Rafael Diniz, Pedro Lucas, Guilherme Valadares, João Vitor Araújo**
-Plano escrito em 25/11/2026. Última atualização: 27/11/2026 (CRUD de treinos, detalhe, sobre e roteiro de 28/11 prontos na `develop`; falta testar contra o Supabase real).
+Plano escrito em 25/11/2026. Última atualização: 27/11/2026 (CRUD, detalhe, sobre, filtros e roteiro de 28/11 prontos na `develop`; falta testar contra o Supabase real e tirar os prints).
 
 ---
 
@@ -21,7 +21,7 @@ Depois do prazo interno só entram correções de erro, nada de funcionalidade n
 
 ## 2. O que já está pronto (base)
 
-O repositório começou do zero em 25/11. A base já compila (`flutter analyze` sem problemas; hoje `flutter test` tem 39 testes passando) e contém:
+O repositório começou do zero em 25/11. A base já compila (`flutter analyze` sem problemas; hoje `flutter test` tem 58 testes passando) e contém:
 
 - Projeto `flutter create --platforms=android,web`, pacote `app_treino_academia`, org `br.edu.unitins`.
 - Dependências do tutorial: `supabase_flutter`, `shared_preferences`, `material_ui` (todos os imports usam `package:material_ui/material_ui.dart`) e `http`.
@@ -136,14 +136,15 @@ Arquivos: `lib/repositories/treino_repository.dart` (só `aplicarFiltros`), `lib
 - [x] `feat/detalhe-treino`: completar a `TreinoDetalhePage` (nome, chips de grupo e dia, duração, observações, "Cadastrado por" e data). Botão "Editar" abre `Rotas.treinoForm` e, se voltar `true`, faz `Navigator.pop(context, true)`.
 - [x] `feat/sobre`: completar a `SobrePage` (disciplina, integrantes, link do repositório, crédito da wger).
 - [ ] Revisar o overflow de todas as telas no Chrome com DevTools em modo celular (360x640), com o teclado aberto e na horizontal. Abrir uma issue para cada problema e marcar o dono da tela.
+  *(27/11: lista, formulário, detalhe, sobre e painel de filtros já têm teste automático em 360x640 sem overflow; falta conferir no Chrome com o teclado aberto e na horizontal.)*
 - [ ] Criar `docs/prints/` e começar os prints (login, catálogo, perfil).
 - [x] Roteiro da apresentação de 28/11 (em [`docs/apresentacao-28-11.md`](docs/apresentacao-28-11.md)): ordem da demonstração, quem fala cada requisito e o que mostrar no painel do Supabase (Users, Table Editor, políticas de RLS).
 - [ ] Revisar e aprovar os PRs do Guilherme.
 
 **Até 04/12 às 22h – requisito 7**
-- [ ] `feat/filtros-consulta`: implementar `aplicarFiltros` (`ilike('nome', '%texto%')`, `eq('grupo_muscular', ...)`, `eq('dia_semana', ...)`). O filtro tem que ir **na consulta ao Supabase**, não num `where` da lista no Dart. Pronto quando a aba Network do Chrome mostrar o filtro na URL `/rest/v1/treinos?...`. Guardar esse print para a apresentação.
-- [ ] `feat/filtros-ui`: completar `mostrarFiltroTreinos` (busca, grupo e dia, botões Limpar e Aplicar), `TreinoFiltro.copyWith`, Badge com a quantidade de filtros no ícone e `limparFiltros()` no ViewModel.
-- [ ] Debounce de 400 ms na busca por texto, se a busca ficar na própria lista.
+- [x] `feat/filtros-consulta`: implementar `aplicarFiltros` (`ilike('nome', '%texto%')`, `eq('grupo_muscular', ...)`, `eq('dia_semana', ...)`). O filtro tem que ir **na consulta ao Supabase**, não num `where` da lista no Dart. Pronto quando a aba Network do Chrome mostrar o filtro na URL `/rest/v1/treinos?...`. Guardar esse print para a apresentação.
+- [x] `feat/filtros-ui`: completar `mostrarFiltroTreinos` (busca, grupo e dia, botões Limpar e Aplicar), `TreinoFiltro.copyWith`, Badge com a quantidade de filtros no ícone e `limparFiltros()` no ViewModel.
+- [x] Debounce de 400 ms na busca por texto, se a busca ficar na própria lista.
 - [ ] README final: prints de todas as telas em `docs/prints/`, passo a passo conferido por alguém que não rodou o projeto ainda.
 - [ ] Roteiro da apresentação de 05/12.
 

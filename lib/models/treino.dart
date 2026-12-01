@@ -11,6 +11,7 @@ class Treino {
     this.observacoes,
     this.criadoPorEmail,
     this.criadoEm,
+    this.quantidadeExercicios = 0,
   });
 
   /// null enquanto o treino ainda não foi gravado no banco.
@@ -25,6 +26,10 @@ class Treino {
   final String? criadoPorEmail;
   final DateTime? criadoEm;
 
+  /// Quantos exercícios o treino tem. Vem da contagem que o Supabase faz
+  /// junto com a consulta (`exercicios_do_treino(count)`).
+  final int quantidadeExercicios;
+
   /// Converte uma linha retornada pelo Supabase em Treino.
   factory Treino.fromMap(Map<String, dynamic> map) => Treino(
         id: (map['id'] as num?)?.toInt(),
@@ -37,7 +42,13 @@ class Treino {
         criadoEm: map['created_at'] == null
             ? null
             : DateTime.parse(map['created_at'] as String),
+        quantidadeExercicios: _contagem(map['exercicios_do_treino']),
       );
+
+  /// O Supabase devolve a contagem como [{"count": 4}].
+  static int _contagem(Object? valor) => valor is List && valor.isNotEmpty
+      ? ((valor.first as Map<String, dynamic>)['count'] as num).toInt()
+      : 0;
 
   /// Campos enviados no insert/update. id, criado_por_email e datas
   /// são preenchidos pelo banco e por isso não entram aqui.
@@ -68,5 +79,6 @@ class Treino {
         observacoes: observacoes ?? this.observacoes,
         criadoPorEmail: criadoPorEmail,
         criadoEm: criadoEm,
+        quantidadeExercicios: quantidadeExercicios,
       );
 }

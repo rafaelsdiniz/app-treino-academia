@@ -9,7 +9,13 @@ import 'package:app_treino_academia/viewmodels/estado_tela.dart';
 /// VIEWMODEL do catálogo de exercícios (API wger, requisito 3).
 /// Controla os 4 estados: carregando, sucesso, vazio e erro.
 class CatalogoViewModel extends ChangeNotifier {
-  CatalogoViewModel(this._repositorio);
+  /// [rotuloInicial]: categoria já selecionada ao abrir (ex.: "Costas",
+  /// quando o catálogo é aberto por um treino de costas).
+  CatalogoViewModel(this._repositorio, {String? rotuloInicial})
+      : _rotuloPendente = rotuloInicial;
+
+  /// Aplicado uma vez, assim que as categorias chegam da API.
+  String? _rotuloPendente;
 
   static const tamanhoPagina = 20;
 
@@ -62,6 +68,12 @@ class CatalogoViewModel extends ChangeNotifier {
     try {
       if (categorias.isEmpty) {
         categorias = await _repositorio.listarCategorias();
+      }
+      final rotulo = _rotuloPendente;
+      if (rotulo != null) {
+        _rotuloPendente = null;
+        categoriaSelecionada =
+            categorias.where((c) => c.rotulo == rotulo).firstOrNull;
       }
       final pagina = await _repositorio.listarExercicios(
         categoriaId: categoriaSelecionada?.id,

@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:app_treino_academia/models/grupo_muscular.dart';
 import 'package:app_treino_academia/models/treino.dart';
+import 'package:app_treino_academia/models/treino_filtro.dart';
 import 'package:app_treino_academia/viewmodels/estado_tela.dart';
 import 'package:app_treino_academia/viewmodels/treinos_view_model.dart';
 
@@ -73,5 +74,43 @@ void main() {
     await Future.wait([vm.excluir(_a), vm.excluir(_a)]);
     expect(repositorio.chamadas.where((c) => c.startsWith('excluir')),
         hasLength(1));
+  });
+
+  test('aplicarFiltro consulta de novo e limparFiltros volta tudo', () async {
+    final repositorio = TreinoRepositoryFalso([_a, _b]);
+    final vm = TreinosViewModel(repositorio);
+    await vm.carregar();
+
+    await vm.aplicarFiltro(
+        const TreinoFiltro(grupoMuscular: GrupoMuscular.costas));
+    expect(repositorio.ultimoFiltro?.grupoMuscular, GrupoMuscular.costas);
+    expect(vm.treinos.map((t) => t.id), [2]);
+
+    await vm.aplicarFiltro(const TreinoFiltro(diaSemana: 7));
+    expect(vm.estado, EstadoTela.vazio);
+
+    await vm.limparFiltros();
+    expect(vm.filtro.vazio, isTrue);
+    expect(vm.treinos, hasLength(2));
+  });
+
+  test('buscar espera 400 ms e consulta uma vez só', () async {
+    final repositorio = TreinoRepositoryFalso([_a, _b]);
+    final vm = TreinosViewModel(repositorio);
+    await vm.carregar();
+    repositorio.chamadas.clear();
+
+    vm
+      ..buscar('T')
+      ..buscar('Tr')
+      ..buscar('Treino B');
+    expect(repositorio.chamadas, isEmpty, reason: 'ainda dentro da espera');
+
+    await Future<void>.delayed(
+        TreinosViewModel.esperaBusca + const Duration(milliseconds: 100));
+    expect(repositorio.chamadas, ['listar']);
+    expect(vm.filtro.busca, 'Treino B');
+    expect(vm.treinos.map((t) => t.id), [2]);
+    vm.dispose();
   });
 }

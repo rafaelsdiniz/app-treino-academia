@@ -10,8 +10,9 @@ import 'package:app_treino_academia/models/treino_filtro.dart';
 /// faz o papel de "service" (é ele que faz o HTTP com o Supabase). Views e
 /// ViewModels nunca usam Supabase.instance diretamente.
 ///
-/// Os dados são compartilhados: NÃO filtre por usuário. Quem garante que só
-/// usuários logados acessam é o RLS (supabase/schema.sql).
+/// Cada usuário só enxerga os próprios treinos, mas quem garante isso é o
+/// RLS (supabase/schema.sql), não um filtro aqui: o banco filtra pelo
+/// usuário do token e preenche user_id sozinho no insert.
 class TreinoRepository {
   TreinoRepository(this._supabase);
 
@@ -19,12 +20,13 @@ class TreinoRepository {
 
   static const tabela = 'treinos';
 
+  /// Colunas do treino + quantos exercícios ele tem, na mesma consulta.
+  static const colunas = '*, exercicios_do_treino(count)';
+
   /// Lista os treinos aplicando os filtros NA CONSULTA (requisito 7).
-  ///
-  /// Já vem pronto na base para que o João possa trabalhar nos filtros
-  /// sem esperar o restante do CRUD.
   Future<List<Treino>> listar({TreinoFiltro filtro = const TreinoFiltro()}) async {
-    final consulta = aplicarFiltros(_supabase.from(tabela).select(), filtro);
+    final consulta =
+        aplicarFiltros(_supabase.from(tabela).select(colunas), filtro);
     final linhas = await consulta.order('dia_semana').order('nome');
     return linhas.map(Treino.fromMap).toList();
   }
@@ -36,20 +38,31 @@ class TreinoRepository {
     PostgrestFilterBuilder<PostgrestList> consulta,
     TreinoFiltro filtro,
   ) {
-    // TODO(João Vitor Araújo): implementar os filtros na consulta:
-    //   if (filtro.busca.trim().isNotEmpty) consulta = consulta.ilike('nome', '%${filtro.busca.trim()}%');
-    //   if (filtro.grupoMuscular != null) consulta = consulta.eq('grupo_muscular', filtro.grupoMuscular!.valor);
-    //   if (filtro.diaSemana != null) consulta = consulta.eq('dia_semana', filtro.diaSemana!);
-    // Critério de pronto: filtrando "peito" no app, só voltam treinos de peito
-    // (conferir na aba Network/console que o filtro foi para a URL do Supabase).
+    // Cada filtro vira um parâmetro na URL do Supabase, por exemplo
+    // /rest/v1/treinos?nome=ilike.%25peito%25&grupo_muscular=eq.peito&dia_semana=eq.1
+    // Ou seja: quem filtra é o banco, não um where na lista do Dart.
+    final busca = filtro.busca.trim();
+    if (busca.isNotEmpty) {
+      consulta = consulta.ilike('nome', '%$busca%');
+    }
+    final grupo = filtro.grupoMuscular;
+    if (grupo != null) consulta = consulta.eq('grupo_muscular', grupo.valor);
+    final dia = filtro.diaSemana;
+    if (dia != null) consulta = consulta.eq('dia_semana', dia);
     return consulta;
   }
 
-  /// Cadastra um treino e devolve a linha gravada (com id e criado_por_email,
-  /// que o banco preenche).
+  Future<Treino> buscar(int id) async {
+    final linha =
+        await _supabase.from(tabela).select(colunas).eq('id', id).single();
+    return Treino.fromMap(linha);
+  }
+
+  /// Cadastra um treino e devolve a linha gravada (com id, user_id e
+  /// criado_por_email, que o banco preenche).
   Future<Treino> criar(Treino treino) async {
     final linha =
-        await _supabase.from(tabela).insert(treino.toMap()).select().single();
+        await _supabase.from(tabela).insert(treino.toMap()).select(colunas).single();
     return Treino.fromMap(linha);
   }
 
@@ -63,9 +76,16 @@ class TreinoRepository {
         .from(tabela)
         .update(treino.toMap())
         .eq('id', id)
-        .select()
+        .select(colunas)
         .single();
     return Treino.fromMap(linha);
+  }
+
+  /// Monta o plano sugerido (segunda a sexta, com exercícios) para quem
+  /// ainda não tem treino. Quem faz é a função usar_plano_sugerido() do
+  /// banco (supabase/schema.sql), chamada por RPC.
+  Future<void> usarPlanoSugerido() async {
+    await _supabase.rpc<void>('usar_plano_sugerido');
   }
 
   /// Exclui o treino pelo id. Os exercícios ligados a ele (tabela

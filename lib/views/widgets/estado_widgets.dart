@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoActivityIndicator;
 import 'package:material_ui/material_ui.dart';
 
 /// Widgets reutilizáveis para os estados carregando / vazio / erro.
@@ -13,7 +14,7 @@ class EstadoCarregando extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircularProgressIndicator(),
+            const CupertinoActivityIndicator(radius: 14),
             const SizedBox(height: 16),
             Text(mensagem),
           ],
@@ -62,23 +63,48 @@ class EstadoMensagem extends StatelessWidget {
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icone, size: 64, color: tema.colorScheme.outline),
-            const SizedBox(height: 12),
-            Text(titulo,
-                textAlign: TextAlign.center, style: tema.textTheme.titleMedium),
-            if (detalhe != null) ...[
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOutCubic,
+          builder: (context, valor, filho) => Opacity(
+            opacity: valor,
+            child: Transform.scale(scale: 0.9 + 0.1 * valor, child: filho),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 88,
+                height: 88,
+                decoration: BoxDecoration(
+                  color: tema.colorScheme.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icone, size: 40, color: tema.colorScheme.primary),
+              ),
               const SizedBox(height: 8),
-              Text(detalhe!, textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              Text(titulo,
+                  textAlign: TextAlign.center,
+                  style: tema.textTheme.titleMedium),
+              if (detalhe != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  detalhe!,
+                  textAlign: TextAlign.center,
+                  style: tema.textTheme.bodyMedium?.copyWith(
+                    color: tema.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              if (textoBotao != null && aoPressionar != null) ...[
+                const SizedBox(height: 16),
+                FilledButton(
+                    onPressed: aoPressionar, child: Text(textoBotao!)),
+              ],
             ],
-            if (textoBotao != null && aoPressionar != null) ...[
-              const SizedBox(height: 16),
-              FilledButton.tonal(
-                  onPressed: aoPressionar, child: Text(textoBotao!)),
-            ],
-          ],
+          ),
         ),
       ),
     );
