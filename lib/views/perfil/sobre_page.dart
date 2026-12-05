@@ -1,4 +1,8 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'package:app_treino_academia/config/tema.dart';
+import 'package:app_treino_academia/views/widgets/barra_topo.dart';
 
 /// VIEW: informações do trabalho (disciplina, integrantes, créditos).
 class SobrePage extends StatelessWidget {
@@ -17,99 +21,100 @@ class SobrePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final cores = tema.colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Sobre')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Center(
-              child: Image.asset(
-                tema.brightness == Brightness.dark
-                    ? 'assets/marca/logo-horizontal-negativo.png'
-                    : 'assets/marca/logo-horizontal.png',
-                width: 160,
-                semanticLabel: 'muque',
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text('Versão $versao',
-                textAlign: TextAlign.center,
-                style: tema.textTheme.bodyMedium
-                    ?.copyWith(color: cores.onSurfaceVariant)),
-            const SizedBox(height: 8),
-            const Text(
-              'Organize os treinos da semana e consulte exercícios.',
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            _titulo(context, 'Trabalho'),
-            const Card(
-              child: Column(
-                children: [
-                  ListTile(
-                    leading: Icon(Icons.school_outlined),
-                    title: Text('Programação para Dispositivos Móveis I'),
-                    subtitle: Text('Unitins – 2026/2'),
+      appBar: const BarraTopo(titulo: 'Sobre'),
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Column(
+              children: [
+                const SizedBox(height: 8),
+                Center(
+                  child: Image.asset(
+                    tema.brightness == Brightness.dark
+                        ? 'assets/marca/logo-horizontal-negativo.png'
+                        : 'assets/marca/logo-horizontal.png',
+                    width: 160,
+                    semanticLabel: 'muque',
                   ),
-                  Divider(height: 1, indent: 56),
-                  ListTile(
-                    leading: Icon(Icons.code_rounded),
-                    title: Text('Repositório'),
-                    subtitle: SelectableText(repositorio),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Versão $versao',
+                  textAlign: TextAlign.center,
+                  style: tema.textTheme.bodyMedium?.copyWith(
+                    color: tema.colorScheme.onSurfaceVariant,
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            _titulo(context, 'Integrantes'),
-            Card(
-              child: Column(
-                children: [
-                  for (var i = 0; i < integrantes.length; i++) ...[
-                    if (i > 0) const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: const Icon(Icons.person_outline_rounded),
-                      title: Text(integrantes[i]),
+                ),
+                const SizedBox(height: 8),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 24),
+                  child: Text(
+                    'Monte seus treinos da semana, com os exercícios de '
+                    'cada um, e consulte o catálogo da wger.',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                CupertinoListSection.insetGrouped(
+                  backgroundColor: Theme.of(context).colorScheme.surface,
+                  decoration: Tema.cartao(Theme.of(context).colorScheme),
+                  header: const Text('TRABALHO'),
+                  children: const [
+                    CupertinoListTile(
+                      leading: Icon(CupertinoIcons.book_fill),
+                      title: Text('Programação para Dispositivos Móveis I'),
+                      subtitle: Text('Unitins – 2026/2'),
+                    ),
+                    CupertinoListTile(
+                      leading: Icon(
+                        CupertinoIcons.chevron_left_slash_chevron_right,
+                      ),
+                      title: Text('Repositório'),
+                      subtitle: SelectableText(repositorio),
                     ),
                   ],
-                ],
-              ),
+                ),
+                CupertinoListSection.insetGrouped(
+                  backgroundColor: Theme.of(context).colorScheme.surface,
+                  decoration: Tema.cartao(Theme.of(context).colorScheme),
+                  header: const Text('INTEGRANTES'),
+                  children: [
+                    for (final nome in integrantes)
+                      CupertinoListTile(
+                        leading: const Icon(CupertinoIcons.person_fill),
+                        title: Text(nome),
+                      ),
+                  ],
+                ),
+                CupertinoListSection.insetGrouped(
+                  backgroundColor: Theme.of(context).colorScheme.surface,
+                  decoration: Tema.cartao(Theme.of(context).colorScheme),
+                  header: const Text('CRÉDITOS'),
+                  children: const [
+                    CupertinoListTile(
+                      leading: Icon(CupertinoIcons.globe),
+                      title: Text('Exercícios: API pública wger'),
+                      subtitle: Text('wger.de – dados sob licença CC-BY-SA'),
+                    ),
+                    CupertinoListTile(
+                      leading: Icon(CupertinoIcons.photo_fill),
+                      title: Text('Fotos de capa: Wikimedia Commons'),
+                      subtitle: Text('CC BY, CC BY-SA e domínio público'),
+                    ),
+                    CupertinoListTile(
+                      leading: Icon(CupertinoIcons.cloud_fill),
+                      title: Text('Login e banco: Supabase'),
+                      subtitle: Text('Login com Google e PostgreSQL com RLS'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+              ],
             ),
-            const SizedBox(height: 16),
-            _titulo(context, 'Créditos'),
-            const Card(
-              child: Column(
-                children: [
-                  ListTile(
-                    leading: Icon(Icons.public_rounded),
-                    title: Text('Exercícios: API pública wger'),
-                    subtitle: Text('wger.de – dados sob licença CC-BY-SA'),
-                  ),
-                  Divider(height: 1, indent: 56),
-                  ListTile(
-                    leading: Icon(Icons.storage_rounded),
-                    title: Text('Login e banco: Supabase'),
-                    subtitle: Text('Login com Google e PostgreSQL com RLS'),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
-
-  Widget _titulo(BuildContext context, String texto) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-        child: Text(
-          texto.toUpperCase(),
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                letterSpacing: 0.8,
-              ),
-        ),
-      );
 }

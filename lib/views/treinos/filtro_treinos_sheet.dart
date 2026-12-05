@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:app_treino_academia/config/icones.dart';
+import 'package:app_treino_academia/views/widgets/chip_filtro.dart';
 import 'package:app_treino_academia/models/dia_semana.dart';
 import 'package:app_treino_academia/models/grupo_muscular.dart';
 import 'package:app_treino_academia/models/treino_filtro.dart';
@@ -61,16 +63,17 @@ class _FiltroTreinosSheetState extends State<_FiltroTreinosSheet> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        ChoiceChip(
-                          label: const Text('Todos'),
-                          selected: _grupo == null,
-                          onSelected: (_) => setState(() => _grupo = null),
+                        ChipFiltro(
+                          rotulo: 'Todos',
+                          selecionado: _grupo == null,
+                          aoSelecionar: () => setState(() => _grupo = null),
                         ),
                         for (final g in GrupoMuscular.values)
-                          ChoiceChip(
-                            label: Text(g.rotulo),
-                            selected: _grupo == g,
-                            onSelected: (_) => setState(() => _grupo = g),
+                          ChipFiltro(
+                            rotulo: g.rotulo,
+                            icone: Icones.doGrupoMuscular(g),
+                            selecionado: _grupo == g,
+                            aoSelecionar: () => setState(() => _grupo = g),
                           ),
                       ],
                     ),
@@ -81,17 +84,17 @@ class _FiltroTreinosSheetState extends State<_FiltroTreinosSheet> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        ChoiceChip(
-                          label: const Text('Todos'),
-                          selected: _dia == null,
-                          onSelected: (_) => setState(() => _dia = null),
+                        ChipFiltro(
+                          rotulo: 'Todos',
+                          selecionado: _dia == null,
+                          aoSelecionar: () => setState(() => _dia = null),
                         ),
                         for (final dia in DiaSemana.nomes.keys)
-                          ChoiceChip(
-                            label: Text(DiaSemana.curto(dia)),
+                          ChipFiltro(
+                            rotulo: DiaSemana.curto(dia),
                             tooltip: DiaSemana.nome(dia),
-                            selected: _dia == dia,
-                            onSelected: (_) => setState(() => _dia = dia),
+                            selecionado: _dia == dia,
+                            aoSelecionar: () => setState(() => _dia = dia),
                           ),
                       ],
                     ),

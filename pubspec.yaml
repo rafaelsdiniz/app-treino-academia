@@ -38,6 +38,8 @@ dependencies:
   supabase_flutter: ^2.18.3
   shared_preferences: ^2.5.6
   http: ^1.6.0
+  cupertino_ui: ^1.1.7
+  hugeicons: ^4.4.0
 
 dev_dependencies:
   flutter_test:
@@ -63,6 +65,8 @@ flutter:
 
   assets:
     - assets/marca/
+    - assets/icones/
+    - assets/capas/
   #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see
@@ -70,6 +74,21 @@ flutter:
 
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
+
+  # Fontes da identidade (variáveis, licença OFL em assets/fonts/OFL-*.txt),
+  # embutidas para não depender de internet na apresentação:
+  # títulos em Wix Madefor Display, texto em Instrument Sans e números
+  # (datas, minutos, contadores) em Red Hat Mono.
+  fonts:
+    - family: WixMadeforDisplay
+      fonts:
+        - asset: assets/fonts/WixMadeforDisplay.ttf
+    - family: InstrumentSans
+      fonts:
+        - asset: assets/fonts/InstrumentSans.ttf
+    - family: RedHatMono
+      fonts:
+        - asset: assets/fonts/RedHatMono.ttf
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a

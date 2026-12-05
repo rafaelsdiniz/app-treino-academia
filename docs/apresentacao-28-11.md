@@ -11,7 +11,7 @@ Tempo estimado: 10 a 12 minutos. Um computador só, com o app já aberto e logad
 - [ ] Rodar: `flutter run -d chrome --web-port 3000 --dart-define-from-file=env.json`.
 - [ ] Abas abertas no navegador: o app, o painel do Supabase (Authentication > Users,
       Table Editor > `treinos`, Authentication > Policies) e um terminal para o `curl`.
-- [ ] Conferir que existem treinos de exemplo (seed). Se alguém apagou, rodar `supabase/seed.sql` de novo.
+- [ ] Conferir que a conta da demonstração tem treinos. Se alguém apagou tudo, tocar em "Usar plano sugerido" no Painel.
 - [ ] DevTools do Chrome em modo celular (360x640) para mostrar que não há overflow.
 - [ ] **Nunca** mostrar o `env.json` nem a chave na tela. No `curl`, já deixar a chave numa variável.
 

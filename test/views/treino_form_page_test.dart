@@ -14,7 +14,7 @@ void main() {
     await tester.pumpWidget(
         MaterialApp(home: TreinoFormPage(repositorio: repositorio)));
 
-    await tester.tap(find.text('Salvar'));
+    await tester.tap(find.text('Salvar treino'));
     await tester.pump();
 
     expect(find.text('Informe o nome do treino.'), findsOneWidget);
@@ -36,16 +36,18 @@ void main() {
     await tester.pumpWidget(MaterialApp(
         home: TreinoFormPage(repositorio: repositorio, original: original)));
 
-    expect(find.text('Editar treino'), findsOneWidget);
-    expect(find.text('Treino D - Ombros'), findsOneWidget);
-    expect(find.text('Ombros'), findsOneWidget);
-    expect(find.text('Quinta-feira'), findsOneWidget);
-    expect(find.text('50'), findsOneWidget);
+    expect(find.text('EDITAR TREINO'), findsOneWidget);
+    // Prévia no topo e campos já preenchidos.
+    expect(find.text('QUINTA-FEIRA • OMBROS'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Treino D - Ombros'),
+        findsOneWidget);
+    expect(find.widgetWithText(TextFormField, '50'), findsOneWidget);
 
     await tester.enterText(
         find.widgetWithText(TextFormField, 'Treino D - Ombros'),
         'Treino D - Ombros e trapézio');
-    await tester.tap(find.text('Salvar'));
+    await tester.ensureVisible(find.text('Salvar alterações'));
+    await tester.tap(find.text('Salvar alterações'));
     await tester.pumpAndSettle();
 
     expect(repositorio.chamadas, ['atualizar 5']);
@@ -59,8 +61,31 @@ void main() {
 
     await tester.pumpWidget(
         MaterialApp(home: TreinoFormPage(repositorio: TreinoRepositoryFalso())));
-    await tester.tap(find.text('Salvar'));
+    await tester.tap(find.text('Salvar treino'));
     await tester.pump();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('escolher grupo, dia e duração rápida e salvar cria o treino',
+      (tester) async {
+    final repositorio = TreinoRepositoryFalso();
+    await tester.pumpWidget(
+        MaterialApp(home: TreinoFormPage(repositorio: repositorio)));
+
+    await tester.enterText(find.byType(TextFormField).first, 'Pernas pesado');
+    await tester.ensureVisible(find.text('Pernas'));
+    await tester.tap(find.text('Pernas'));
+    await tester.ensureVisible(find.text('SEX'));
+    await tester.tap(find.text('SEX'));
+    await tester.ensureVisible(find.text('90 min'));
+    await tester.tap(find.text('90 min'));
+    await tester.pump();
+    await tester.tap(find.text('Salvar treino'));
+    await tester.pumpAndSettle();
+
+    final criado = repositorio.treinos.single;
+    expect(criado.grupoMuscular, GrupoMuscular.pernas);
+    expect(criado.diaSemana, 5);
+    expect(criado.duracaoMinutos, 90);
   });
 }

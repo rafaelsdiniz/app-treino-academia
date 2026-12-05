@@ -1,3 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoActivityIndicator, CupertinoSearchTextField;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -25,7 +27,7 @@ void main() {
   testWidgets('Estados carregando -> sucesso', (tester) async {
     await tester.pumpWidget(_app((req) async => _ok(
         req.url.path.contains('category') ? categoriasJson : exerciciosJson)));
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
 
     await tester.pumpAndSettle();
     expect(find.text('Supino reto'), findsOneWidget);
@@ -62,7 +64,11 @@ void main() {
         req.url.path.contains('category') ? categoriasJson : exerciciosJson)));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextField), 'xyz');
+    // O campo de busca só vira o campo "ativo" de verdade depois de um
+    // toque (ele some atrás do título grande antes disso).
+    await tester.tap(find.byType(CupertinoSearchTextField), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(CupertinoSearchTextField), 'xyz');
     await tester.pumpAndSettle();
     expect(find.text('Nenhum exercício encontrado'), findsOneWidget);
 

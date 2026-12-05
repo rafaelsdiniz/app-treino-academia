@@ -1,8 +1,18 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoDialogAction, CupertinoSearchTextField;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:app_treino_academia/config/rotas.dart';
+import 'package:app_treino_academia/models/exercicio.dart';
+import 'package:app_treino_academia/models/exercicio_do_treino.dart';
 import 'package:app_treino_academia/models/grupo_muscular.dart';
 import 'package:app_treino_academia/models/treino.dart';
+import 'package:app_treino_academia/repositories/exercicio_repository.dart';
+import 'package:app_treino_academia/services/wger_service.dart';
+import 'package:app_treino_academia/views/catalogo/exercicio_detalhe_page.dart';
 import 'package:app_treino_academia/views/perfil/sobre_page.dart';
 import 'package:app_treino_academia/views/treinos/treino_detalhe_page.dart';
 import 'package:app_treino_academia/views/treinos/treinos_page.dart';
@@ -44,8 +54,11 @@ void main() {
     _celularPequeno(tester);
     await _abrirLista(tester, TreinoRepositoryFalso(_treinos));
 
+    // Agrupados por dia: o título do dia substitui o "Seg"/"Ter" antigo.
+    expect(find.text('SEGUNDA-FEIRA'), findsOneWidget);
+    expect(find.text('TERÇA-FEIRA'), findsOneWidget);
     expect(find.text('Treino B - Costas'), findsOneWidget);
-    expect(find.textContaining('Costas • Terça-feira • 60 min'), findsOneWidget);
+    expect(find.text('60 min'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
 
@@ -68,7 +81,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Excluir'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'Excluir'));
+    await tester.tap(find.widgetWithText(CupertinoDialogAction, 'Excluir'));
     await tester.pumpAndSettle();
 
     expect(repo.chamadas, contains('excluir 2'));
@@ -119,7 +132,11 @@ void main() {
     final repo = TreinoRepositoryFalso(_treinos);
     await _abrirLista(tester, repo);
 
-    await tester.enterText(find.byType(TextField), 'costas');
+    // O campo de busca só vira o campo "ativo" de verdade depois de um
+    // toque (ele some atrás do título grande antes disso).
+    await tester.tap(find.byType(CupertinoSearchTextField), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(CupertinoSearchTextField), 'costas');
     await tester.pump(const Duration(milliseconds: 450));
     await tester.pumpAndSettle();
 
@@ -128,17 +145,101 @@ void main() {
     expect(find.textContaining('Treino A'), findsNothing);
   });
 
-  testWidgets('detalhe do treino sem overflow em 360x640', (tester) async {
+  testWidgets('detalhe do treino lista os exercícios sem overflow em 360x640',
+      (tester) async {
     _celularPequeno(tester);
-    await tester.pumpWidget(
-        MaterialApp(home: TreinoDetalhePage(treino: _treinos.first)));
+    final exercicios = ExercicioDoTreinoRepositoryFalso(const [
+      ExercicioDoTreino(id: 7, treinoId: 1, nome: 'Supino reto',
+          series: 4, repeticoes: 10, cargaKg: 40),
+      ExercicioDoTreino(id: 8, treinoId: 1, nome: 'Crucifixo',
+          series: 3, repeticoes: 12, cargaKg: 12.5, ordem: 1),
+    ]);
+    await tester.pumpWidget(MaterialApp(
+      home: TreinoDetalhePage(
+        treinos: TreinoRepositoryFalso(_treinos),
+        exercicios: exercicios,
+        treino: _treinos.first,
+      ),
+    ));
+    await tester.pumpAndSettle();
 
-    expect(find.text('Peito'), findsOneWidget);
-    expect(find.text('Segunda-feira'), findsOneWidget);
-    expect(find.text('aluno.com.email.bem.comprido@unitins.br'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Editar treino'), 200);
-    expect(find.text('Editar treino'), findsOneWidget);
+    expect(find.text('SEGUNDA-FEIRA'), findsOneWidget);
+    expect(find.text('2 exercícios'), findsOneWidget);
+    expect(find.text('Supino reto'), findsOneWidget);
+    expect(find.text('4 × 10 • 40 kg'), findsOneWidget);
+    expect(find.text('3 × 12 • 12,5 kg'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Excluir treino'), 200);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('remover exercício pede confirmação', (tester) async {
+    final exercicios = ExercicioDoTreinoRepositoryFalso(const [
+      ExercicioDoTreino(id: 7, treinoId: 1, nome: 'Supino reto'),
+    ]);
+    await tester.pumpWidget(MaterialApp(
+      home: TreinoDetalhePage(
+        treinos: TreinoRepositoryFalso(_treinos),
+        exercicios: exercicios,
+        treino: _treinos.first,
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.text('Supino reto'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Remover exercício?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(CupertinoDialogAction, 'Remover'));
+    await tester.pumpAndSettle();
+
+    expect(exercicios.chamadas, contains('excluir 7'));
+    expect(find.text('Supino reto'), findsNothing);
+    expect(find.text('Nenhum exercício ainda'), findsOneWidget);
+  });
+
+  testWidgets('exercício ligado à wger abre o detalhe no toque',
+      (tester) async {
+    late Uri chamada;
+    final catalogo = ExercicioRepository(WgerService(
+      client: MockClient((req) async {
+        chamada = req.url;
+        return http.Response(
+          '{"id":73,"category":{"id":11,"name":"Chest"},"muscles":[],'
+          '"equipment":[],"images":[],"translations":[{"id":3,'
+          '"name":"Supino reto","language":7,'
+          '"description":"<p>Deite no banco e empurre.</p>"}]}',
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      }),
+    ));
+    await tester.pumpWidget(MaterialApp(
+      home: TreinoDetalhePage(
+        treinos: TreinoRepositoryFalso(_treinos),
+        exercicios: ExercicioDoTreinoRepositoryFalso(const [
+          ExercicioDoTreino(
+              id: 7, treinoId: 1, nome: 'Supino reto', wgerExercicioId: 73),
+          ExercicioDoTreino(id: 8, treinoId: 1, nome: 'Digitado', ordem: 1),
+        ]),
+        treino: _treinos.first,
+        catalogo: catalogo,
+      ),
+      onGenerateRoute: (settings) => settings.name == Rotas.exercicioDetalhe
+          ? MaterialPageRoute<void>(
+              builder: (_) => ExercicioDetalhePage(
+                  exercicio: settings.arguments! as Exercicio))
+          : null,
+    ));
+    await tester.pumpAndSettle();
+
+    // A wger já foi consultada para a foto; só o ligado ganha o lápis.
+    expect(chamada.path, '/api/v2/exerciseinfo/73/');
+    expect(find.byTooltip('Editar exercício'), findsOneWidget);
+    await tester.tap(find.text('Supino reto'));
+    await tester.pumpAndSettle();
+
+    expect(chamada.path, '/api/v2/exerciseinfo/73/');
+    expect(find.byType(ExercicioDetalhePage), findsOneWidget);
+    expect(find.text('Deite no banco e empurre.'), findsOneWidget);
   });
 
   test('data do detalhe no formato brasileiro', () {
@@ -153,5 +254,24 @@ void main() {
 
     expect(find.text('João Vitor Araújo'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('sem treinos mostra a semana livre e monta o plano sugerido',
+      (tester) async {
+    _celularPequeno(tester);
+    final repo = TreinoRepositoryFalso();
+    await _abrirLista(tester, repo);
+
+    expect(find.text('Sua semana está livre'), findsOneWidget);
+    expect(find.text('SEGUNDA-FEIRA'), findsOneWidget);
+    expect(find.text('Adicionar treino'), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Usar plano sugerido'));
+    await tester.pumpAndSettle();
+
+    expect(repo.chamadas, contains('plano sugerido'));
+    expect(find.text('Sua semana está livre'), findsNothing);
+    expect(find.text('Treino 1'), findsOneWidget);
   });
 }

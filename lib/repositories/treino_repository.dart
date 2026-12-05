@@ -10,8 +10,9 @@ import 'package:app_treino_academia/models/treino_filtro.dart';
 /// faz o papel de "service" (é ele que faz o HTTP com o Supabase). Views e
 /// ViewModels nunca usam Supabase.instance diretamente.
 ///
-/// Os dados são compartilhados: NÃO filtre por usuário. Quem garante que só
-/// usuários logados acessam é o RLS (supabase/schema.sql).
+/// Cada usuário só enxerga os próprios treinos, mas quem garante isso é o
+/// RLS (supabase/schema.sql), não um filtro aqui: o banco filtra pelo
+/// usuário do token e preenche user_id sozinho no insert.
 class TreinoRepository {
   TreinoRepository(this._supabase);
 
@@ -19,13 +20,17 @@ class TreinoRepository {
 
   static const tabela = 'treinos';
 
+  /// Colunas do treino + quantos exercícios ele tem, na mesma consulta.
+  static const colunas = '*, exercicios_do_treino(count)';
+
   /// Lista os treinos aplicando os filtros NA CONSULTA (requisito 7).
-  ///
-  /// Já vem pronto na base para que o João possa trabalhar nos filtros
-  /// sem esperar o restante do CRUD.
   Future<List<Treino>> listar({TreinoFiltro filtro = const TreinoFiltro()}) async {
-    final consulta = aplicarFiltros(_supabase.from(tabela).select(), filtro);
-    final linhas = await consulta.order('dia_semana').order('nome');
+    final consulta =
+        aplicarFiltros(_supabase.from(tabela).select(colunas), filtro);
+    // Sem ascending: true o postgrest ordena do maior para o menor.
+    final linhas = await consulta
+        .order('dia_semana', ascending: true)
+        .order('nome', ascending: true);
     return linhas.map(Treino.fromMap).toList();
   }
 
@@ -50,11 +55,17 @@ class TreinoRepository {
     return consulta;
   }
 
-  /// Cadastra um treino e devolve a linha gravada (com id e criado_por_email,
-  /// que o banco preenche).
+  Future<Treino> buscar(int id) async {
+    final linha =
+        await _supabase.from(tabela).select(colunas).eq('id', id).single();
+    return Treino.fromMap(linha);
+  }
+
+  /// Cadastra um treino e devolve a linha gravada (com id, user_id e
+  /// criado_por_email, que o banco preenche).
   Future<Treino> criar(Treino treino) async {
     final linha =
-        await _supabase.from(tabela).insert(treino.toMap()).select().single();
+        await _supabase.from(tabela).insert(treino.toMap()).select(colunas).single();
     return Treino.fromMap(linha);
   }
 
@@ -68,9 +79,16 @@ class TreinoRepository {
         .from(tabela)
         .update(treino.toMap())
         .eq('id', id)
-        .select()
+        .select(colunas)
         .single();
     return Treino.fromMap(linha);
+  }
+
+  /// Monta o plano sugerido (segunda a sexta, com exercícios) para quem
+  /// ainda não tem treino. Quem faz é a função usar_plano_sugerido() do
+  /// banco (supabase/schema.sql), chamada por RPC.
+  Future<void> usarPlanoSugerido() async {
+    await _supabase.rpc<void>('usar_plano_sugerido');
   }
 
   /// Exclui o treino pelo id. Os exercícios ligados a ele (tabela

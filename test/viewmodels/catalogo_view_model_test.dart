@@ -34,6 +34,28 @@ void main() {
     vm.dispose();
   });
 
+  test('Categoria inicial (treino de peito) já vem filtrada na 1ª consulta',
+      () async {
+    final categoriasPedidas = <String?>[];
+    final vm = CatalogoViewModel(
+      ExercicioRepository(WgerService(client: MockClient((req) async {
+        if (req.url.path.contains('category')) return _ok(categoriasJson);
+        categoriasPedidas.add(req.url.queryParameters['category']);
+        return _ok(exerciciosJson);
+      }))),
+      rotuloInicial: 'Peito',
+    );
+    await vm.carregar();
+
+    expect(categoriasPedidas, ['11']);
+    expect(vm.categoriaSelecionada?.rotulo, 'Peito');
+
+    // Depois, a pessoa pode voltar para "Todos" normalmente.
+    await vm.selecionarCategoria(null);
+    expect(categoriasPedidas, ['11', null]);
+    vm.dispose();
+  });
+
   test('Busca filtra localmente e sem resultado vira estado vazio', () async {
     var chamadas = 0;
     final vm = _vm((req) async {
