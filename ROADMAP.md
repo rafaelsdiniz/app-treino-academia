@@ -83,11 +83,11 @@ Regra para todos: **uma branch por tarefa**, PR para `main` (seção 6). Antes d
 - [ ] Aplicar os ajustes pedidos pela professora em 28/11 (criar uma issue por ajuste e distribuir).
 - [x] (Opcional, junto com o Guilherme) `feat/exercicios-do-treino`: `lib/models/exercicio_do_treino.dart` + `lib/repositories/exercicio_do_treino_repository.dart` usando a tabela `exercicios_do_treino` já criada no schema, e o botão "Adicionar a um treino" no detalhe do exercício. *(Feito: exercícios do treino com vínculo à wger.)*
 - [x] Atualizar este ROADMAP (marcar o que foi feito) e a tabela do requisito 2 no README se a estrutura mudar.
-- [ ] Adicionar a professora como colaboradora (ou confirmar outra forma de acesso, ver pergunta 3).
+- [x] Adicionar a professora como colaboradora (ou confirmar outra forma de acesso, ver pergunta 3). *(04/12: repositório público.)*
 
 **05/12 – entrega**
-- [ ] Conferência final da seção 8 (todos os requisitos), `git grep` das chaves e repositório acessível à professora.
-- [ ] Criar a tag `v1.0` (`git tag v1.0 && git push --tags`) e enviar o link no Classroom.
+- [x] Conferência final da seção 8 (todos os requisitos), `git grep` das chaves e repositório acessível à professora.
+- [x] Criar a tag `v1.0` (`git tag v1.0 && git push --tags`) e enviar o link no Classroom.
 
 ### 4.2 Pedro Lucas – CRUD de treinos (requisito 5)
 
@@ -224,9 +224,9 @@ Se o Supabase atrasar, cada um continua nas tarefas que não dependem dele (marc
 Entrega:
 - [x] `flutter analyze` sem erros e `flutter test` passando na `main`. *(04/12: 93 testes.)*
 - [x] `git grep -nE "supabase\.co|sb_publishable|eyJ"` sem chave real (só os exemplos da documentação).
-- [ ] Repositório acessível à professora.
+- [x] Repositório acessível à professora. *(público desde 04/12)*
 - [x] README com tema, integrantes, API usada, passos para rodar e prints de todas as telas.
-- [ ] Link do repositório enviado no Google Classroom até 05/12.
+- [x] Link do repositório enviado no Google Classroom até 05/12.
 - [x] Tag `v1.0` criada.
 
 ---
