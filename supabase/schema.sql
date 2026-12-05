@@ -51,6 +51,9 @@ begin
 end;
 $$;
 
+-- Só o banco usa (trigger e backfill): não fica exposta na API.
+revoke all on function public.nome_do_cadastro(jsonb, text) from public, anon, authenticated;
+
 -- ---------------------------------------------------------------------
 -- 1. Perfis: dados básicos de cada usuário (1 para 1 com auth.users)
 --    Valores de objetivo e nível espelham lib/models/perfil.dart
