@@ -167,6 +167,11 @@ class _TreinosPageState extends State<TreinosPage> {
     body: ListenableBuilder(
       listenable: _vm,
       builder: (context, _) => CustomScrollView(
+        // Bouncing em todas as plataformas: sem ela o "puxar para
+        // atualizar" do Cupertino não dispara no Android nem na web.
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
+        ),
         slivers: [
           SliverAppBar(
             pinned: true,

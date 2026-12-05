@@ -43,6 +43,13 @@ class LoginViewModel extends ChangeNotifier {
       _notificar();
       return;
     }
+    // Mesmo limite do CHECK de perfis.nome (char_length conta runes).
+    final tamanhoNome = nomeLimpo.runes.length;
+    if (modoCadastro && (tamanhoNome < 2 || tamanhoNome > 80)) {
+      mensagem = 'O nome deve ter de 2 a 80 caracteres.';
+      _notificar();
+      return;
+    }
     await _executar(() async {
       await _auth.salvarManterConectado(manterConectado);
       if (modoCadastro) {

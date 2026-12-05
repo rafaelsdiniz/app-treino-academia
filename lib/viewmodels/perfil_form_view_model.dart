@@ -22,8 +22,8 @@ class PerfilFormViewModel extends ChangeNotifier {
 
   String? validarNome(String? valor) {
     final nome = valor?.trim() ?? '';
-    if (nome.length < 2) return 'Informe seu nome (pelo menos 2 letras).';
-    if (nome.length > 80) return 'O nome pode ter no máximo 80 caracteres.';
+    if (nome.runes.length < 2) return 'Informe seu nome (pelo menos 2 letras).';
+    if (nome.runes.length > 80) return 'O nome pode ter no máximo 80 caracteres.';
     return null;
   }
 

@@ -25,6 +25,33 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------
+-- Função comum: nome do perfil a partir do cadastro (nome do Google ou
+-- do formulário; na falta, o começo do e-mail). Fica sempre dentro do
+-- CHECK de perfis (2 a 80 caracteres): se o CHECK falhasse dentro do
+-- trigger, o cadastro inteiro seria recusado.
+-- ---------------------------------------------------------------------
+create or replace function public.nome_do_cadastro(meta jsonb, email text)
+returns text
+language plpgsql
+immutable
+set search_path = ''
+as $$
+declare
+  nome text := left(btrim(coalesce(
+    nullif(btrim(meta ->> 'full_name'), ''),
+    nullif(btrim(meta ->> 'name'), ''),
+    split_part(email, '@', 1),
+    ''
+  )), 80);
+begin
+  if char_length(nome) < 2 then
+    return 'Atleta';
+  end if;
+  return nome;
+end;
+$$;
+
+-- ---------------------------------------------------------------------
 -- 1. Perfis: dados básicos de cada usuário (1 para 1 com auth.users)
 --    Valores de objetivo e nível espelham lib/models/perfil.dart
 -- ---------------------------------------------------------------------
@@ -49,13 +76,7 @@ create trigger perfis_updated_at
 -- O perfil de quem se cadastra é criado pelo trigger da seção 5.
 -- Usuários que já existiam antes desta versão também ganham perfil.
 insert into public.perfis (id, nome)
-select
-  u.id,
-  coalesce(
-    nullif(btrim(u.raw_user_meta_data ->> 'full_name'), ''),
-    nullif(btrim(u.raw_user_meta_data ->> 'name'), ''),
-    split_part(u.email, '@', 1)
-  )
+select u.id, public.nome_do_cadastro(u.raw_user_meta_data, u.email)
 from auth.users u
 on conflict (id) do nothing;
 
@@ -219,6 +240,8 @@ create policy "exercicios_delete_dono" on public.exercicios_do_treino
 -- ---------------------------------------------------------------------
 -- 5. Plano sugerido: toda conta começa com 5 treinos (segunda a sexta),
 --    cada um com os seus exercícios. O usuário edita ou apaga à vontade.
+--    Cada exercício já vem ligado ao da wger (último número: id do
+--    exerciseinfo/), para o app mostrar como se faz.
 -- ---------------------------------------------------------------------
 create or replace function public.montar_plano_sugerido(dono uuid)
 returns void
@@ -239,36 +262,36 @@ begin
     returning id, dia_semana
   )
   insert into public.exercicios_do_treino
-    (treino_id, nome, series, repeticoes, carga_kg, ordem)
-  select n.id, e.nome, e.series, e.reps, e.carga, e.ordem
+    (treino_id, nome, series, repeticoes, carga_kg, ordem, wger_exercicio_id)
+  select n.id, e.nome, e.series, e.reps, e.carga, e.ordem, e.wger
   from novos n
   join (values
-    (1, 'Supino reto',            4, 10,  40.0, 0),
-    (1, 'Supino inclinado',       3, 12,  30.0, 1),
-    (1, 'Crucifixo com halteres', 3, 12,  12.0, 2),
-    (1, 'Tríceps corda',          3, 15,  20.0, 3),
-    (1, 'Tríceps francês',        3, 12,  10.0, 4),
-    (2, 'Puxada frontal',         4, 10,  45.0, 0),
-    (2, 'Remada curvada',         3, 10,  35.0, 1),
-    (2, 'Remada unilateral',      3, 12,  16.0, 2),
-    (2, 'Rosca direta',           3, 12,  20.0, 3),
-    (2, 'Rosca martelo',          3, 12,  10.0, 4),
-    (3, 'Agachamento livre',      4,  8,  60.0, 0),
-    (3, 'Leg press',              4, 12, 120.0, 1),
-    (3, 'Cadeira extensora',      3, 15,  35.0, 2),
-    (3, 'Stiff',                  3, 10,  40.0, 3),
-    (3, 'Panturrilha em pé',      4, 15,  50.0, 4),
-    (4, 'Desenvolvimento',        4, 10,  18.0, 0),
-    (4, 'Elevação lateral',       3, 15,   8.0, 1),
-    (4, 'Elevação frontal',       3, 12,   8.0, 2),
-    (4, 'Abdominal supra',        3, 20,  null, 3),
-    (4, 'Prancha (segundos)',     3, 45,  null, 4),
-    (5, 'Levantamento terra',     4,  6,  70.0, 0),
-    (5, 'Barra fixa',             3,  8,  null, 1),
-    (5, 'Flexão de braço',        3, 15,  null, 2),
-    (5, 'Afundo com halteres',    3, 10,  12.0, 3),
-    (5, 'Elevação pélvica',       3, 12,  50.0, 4)
-  ) as e(dia, nome, series, reps, carga, ordem) on e.dia = n.dia_semana;
+    (1, 'Supino reto',            4, 10,  40.0, 0,   73),
+    (1, 'Supino inclinado',       3, 12,  30.0, 1,  538),
+    (1, 'Crucifixo com halteres', 3, 12,  12.0, 2,  238),
+    (1, 'Tríceps corda',          3, 15,  20.0, 3, 1900),
+    (1, 'Tríceps francês',        3, 12,  10.0, 4, 1519),
+    (2, 'Puxada frontal',         4, 10,  45.0, 0,  723),
+    (2, 'Remada curvada',         3, 10,  35.0, 1,   83),
+    (2, 'Remada unilateral',      3, 12,  16.0, 2,   81),
+    (2, 'Rosca direta',           3, 12,  20.0, 3,   91),
+    (2, 'Rosca martelo',          3, 12,  10.0, 4,  272),
+    (3, 'Agachamento livre',      4,  8,  60.0, 0, 1801),
+    (3, 'Leg press',              4, 12, 120.0, 1,  371),
+    (3, 'Cadeira extensora',      3, 15,  35.0, 2,  369),
+    (3, 'Stiff',                  3, 10,  40.0, 3,  627),
+    (3, 'Panturrilha em pé',      4, 15,  50.0, 4,  622),
+    (4, 'Desenvolvimento',        4, 10,  18.0, 0,  567),
+    (4, 'Elevação lateral',       3, 15,   8.0, 1,  348),
+    (4, 'Elevação frontal',       3, 12,   8.0, 2,  256),
+    (4, 'Abdominal supra',        3, 20,  null, 3,  167),
+    (4, 'Prancha (segundos)',     3, 45,  null, 4,  458),
+    (5, 'Levantamento terra',     4,  6,  70.0, 0,  184),
+    (5, 'Barra fixa',             3,  8,  null, 1,  152),
+    (5, 'Flexão de braço',        3, 15,  null, 2, 1551),
+    (5, 'Afundo com halteres',    3, 10,  12.0, 3,  206),
+    (5, 'Elevação pélvica',       3, 12,  50.0, 4,  294)
+  ) as e(dia, nome, series, reps, carga, ordem, wger) on e.dia = n.dia_semana;
 end;
 $$;
 
@@ -306,14 +329,7 @@ set search_path = ''
 as $$
 begin
   insert into public.perfis (id, nome)
-  values (
-    new.id,
-    coalesce(
-      nullif(btrim(new.raw_user_meta_data ->> 'full_name'), ''),
-      nullif(btrim(new.raw_user_meta_data ->> 'name'), ''),
-      split_part(new.email, '@', 1)
-    )
-  )
+  values (new.id, public.nome_do_cadastro(new.raw_user_meta_data, new.email))
   on conflict (id) do nothing;
   perform public.montar_plano_sugerido(new.id);
   return new;
@@ -329,6 +345,32 @@ create trigger usuarios_criar_perfil
 select public.montar_plano_sugerido(u.id)
 from auth.users u
 where not exists (select 1 from public.treinos t where t.user_id = u.id);
+
+-- Planos montados antes do vínculo com a wger: liga pelo nome os
+-- exercícios do plano que ainda não têm vínculo (só dentro dos treinos
+-- do plano, para não mexer em exercício que o usuário digitou).
+update public.exercicios_do_treino e
+set wger_exercicio_id = v.wger
+from public.treinos t, (values
+  ('Supino reto', 73), ('Supino inclinado', 538),
+  ('Crucifixo com halteres', 238), ('Tríceps corda', 1900),
+  ('Tríceps francês', 1519), ('Puxada frontal', 723),
+  ('Remada curvada', 83), ('Remada unilateral', 81),
+  ('Rosca direta', 91), ('Rosca martelo', 272),
+  ('Agachamento livre', 1801), ('Leg press', 371),
+  ('Cadeira extensora', 369), ('Stiff', 627),
+  ('Panturrilha em pé', 622), ('Desenvolvimento', 567),
+  ('Elevação lateral', 348), ('Elevação frontal', 256),
+  ('Abdominal supra', 167), ('Prancha (segundos)', 458),
+  ('Levantamento terra', 184), ('Barra fixa', 152),
+  ('Flexão de braço', 1551), ('Afundo com halteres', 206),
+  ('Elevação pélvica', 294)
+) as v(nome, wger)
+where t.id = e.treino_id
+  and t.nome in ('Peito e tríceps', 'Costas e bíceps', 'Pernas completo',
+                 'Ombros e abdômen', 'Corpo inteiro')
+  and e.nome = v.nome
+  and e.wger_exercicio_id is null;
 
 -- ---------------------------------------------------------------------
 -- 6. Conferência (rode separadamente e tire print para a apresentação)

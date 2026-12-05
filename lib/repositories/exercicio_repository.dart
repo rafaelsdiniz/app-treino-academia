@@ -12,6 +12,10 @@ class ExercicioRepository {
   /// Guardadas em memória: as categorias da wger quase nunca mudam.
   List<CategoriaExercicio>? _categorias;
 
+  /// Exercícios já buscados pelo id (os do treino), para não repetir a
+  /// chamada a cada vez que a tela do treino abre.
+  final Map<int, Exercicio> _porId = {};
+
   Future<List<CategoriaExercicio>> listarCategorias() async {
     final emCache = _categorias;
     if (emCache != null) return emCache;
@@ -46,8 +50,13 @@ class ExercicioRepository {
   }
 
   /// Busca um exercício pelo id. Devolve null se não tiver nome/tradução.
-  Future<Exercicio?> buscarPorId(int id) async =>
-      Exercicio.deWger(await _service.buscarExercicioPorId(id));
+  Future<Exercicio?> buscarPorId(int id) async {
+    final emCache = _porId[id];
+    if (emCache != null) return emCache;
+    final exercicio = Exercicio.deWger(await _service.buscarExercicioPorId(id));
+    if (exercicio != null) _porId[id] = exercicio;
+    return exercicio;
+  }
 }
 
 /// Uma página de resultados da wger.

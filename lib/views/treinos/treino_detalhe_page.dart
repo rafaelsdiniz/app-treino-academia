@@ -9,6 +9,7 @@ import 'package:app_treino_academia/models/exercicio.dart';
 import 'package:app_treino_academia/models/exercicio_do_treino.dart';
 import 'package:app_treino_academia/models/treino.dart';
 import 'package:app_treino_academia/repositories/exercicio_do_treino_repository.dart';
+import 'package:app_treino_academia/repositories/exercicio_repository.dart';
 import 'package:app_treino_academia/repositories/treino_repository.dart';
 import 'package:app_treino_academia/viewmodels/estado_tela.dart';
 import 'package:app_treino_academia/viewmodels/treino_detalhe_view_model.dart';
@@ -22,17 +23,22 @@ import 'package:app_treino_academia/views/widgets/toque_escala.dart';
 
 /// VIEW: detalhe de um treino com a lista de exercícios dele. Daqui o
 /// usuário adiciona, edita e remove exercícios, edita ou exclui o treino.
+/// Exercício ligado à wger mostra a foto e abre o detalhe dele no toque.
 class TreinoDetalhePage extends StatefulWidget {
   const TreinoDetalhePage({
     super.key,
     required this.treinos,
     required this.exercicios,
     required this.treino,
+    this.catalogo,
   });
 
   final TreinoRepository treinos;
   final ExercicioDoTreinoRepository exercicios;
   final Treino treino;
+
+  /// Catálogo da wger. Sem ele (testes), os cartões ficam sem foto.
+  final ExercicioRepository? catalogo;
 
   /// dd/mm/aaaa às hh:mm no fuso do aparelho (sem pacote extra).
   static String formatarData(DateTime data) {
@@ -56,6 +62,7 @@ class _TreinoDetalhePageState extends State<TreinoDetalhePage> {
       widget.treinos,
       widget.exercicios,
       treino: widget.treino,
+      catalogo: widget.catalogo,
     )..addListener(_mostrarMensagem);
     _vm.carregar();
   }
@@ -96,6 +103,20 @@ class _TreinoDetalhePageState extends State<TreinoDetalhePage> {
     if (salvou == true) await _vm.carregar();
   }
 
+  /// Mostra o exercício da wger ligado a este (descrição, músculos e a
+  /// ilustração do movimento).
+  Future<void> _verNoCatalogo(ExercicioDoTreino exercicio) async {
+    final encontrado = await _vm.buscarNoCatalogo(exercicio);
+    if (encontrado == null || !mounted) return;
+    await Navigator.pushNamed(
+      context,
+      Rotas.exercicioDetalhe,
+      arguments: encontrado,
+    );
+    // De lá dá para "Adicionar a um treino", inclusive a este.
+    if (mounted) await _vm.carregar();
+  }
+
   /// Abre a lista da wger já filtrada pelo grupo do treino (treino de
   /// costas → exercícios de costas). Escolhido um, o formulário abre com o
   /// nome preenchido; "Digitar outro" abre o formulário em branco.
@@ -115,7 +136,6 @@ class _TreinoDetalhePageState extends State<TreinoDetalhePage> {
         treinoId: _vm.treino.id!,
         nome: doCatalogo?.nome ?? '',
         wgerExercicioId: doCatalogo?.id,
-        ordem: _vm.proximaOrdem,
       ),
     );
   }
@@ -395,10 +415,15 @@ class _TreinoDetalhePageState extends State<TreinoDetalhePage> {
     );
   }
 
+  /// Cartão do exercício. Ligado à wger: mostra a foto e o toque abre o
+  /// exercício (como na aba Exercícios); o lápis edita. Digitado: o toque
+  /// edita, com o número no lugar da foto.
   Widget _itemExercicio(int numero, ExercicioDoTreino exercicio) {
     final tema = Theme.of(context);
     final cores = tema.colorScheme;
     final removendo = _vm.excluindo.contains(exercicio.id);
+    final abrindo = _vm.abrindoNoCatalogo == exercicio.id;
+    final ligado = _vm.temNoCatalogo(exercicio);
     return Dismissible(
       key: ValueKey(exercicio.id),
       direction: removendo
@@ -416,31 +441,24 @@ class _TreinoDetalhePageState extends State<TreinoDetalhePage> {
       ),
       child: Semantics(
         button: true,
-        hint: 'Toque para editar. Deslize para a esquerda para remover.',
+        hint: ligado
+            ? 'Toque para ver como fazer. Deslize para a esquerda para remover.'
+            : 'Toque para editar. Deslize para a esquerda para remover.',
         child: ToqueEscala(
-          aoTocar: removendo ? null : () => _abrirExercicio(exercicio),
+          aoTocar: removendo || abrindo
+              ? null
+              : ligado
+                  ? () => _verNoCatalogo(exercicio)
+                  : () => _abrirExercicio(exercicio),
           child: Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(12),
             decoration: Tema.cartao(cores),
             child: Row(
               children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: cores.primaryContainer,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(
-                    '$numero',
-                    style: Tema.numeros(
-                      cores.primary,
-                      tamanho: 14,
-                      peso: FontWeight.w600,
-                    ),
-                  ),
-                ),
+                if (ligado)
+                  _foto(numero, exercicio)
+                else
+                  _numero(numero),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -460,14 +478,19 @@ class _TreinoDetalhePageState extends State<TreinoDetalhePage> {
                     ],
                   ),
                 ),
-                if (removendo)
-                  const CupertinoActivityIndicator()
-                else
+                if (removendo || abrindo)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8),
+                    child: CupertinoActivityIndicator(),
+                  )
+                else ...[
+                  if (ligado) _botaoEditar(exercicio),
                   Icon(
                     CupertinoIcons.chevron_right,
                     size: 18,
                     color: cores.onSurfaceVariant,
                   ),
+                ],
               ],
             ),
           ),
@@ -475,4 +498,110 @@ class _TreinoDetalhePageState extends State<TreinoDetalhePage> {
       ),
     );
   }
+
+  Widget _numero(int numero) {
+    final cores = Theme.of(context).colorScheme;
+    return Container(
+      width: 36,
+      height: 36,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: cores.primaryContainer,
+        shape: BoxShape.circle,
+      ),
+      child: Text(
+        '$numero',
+        style: Tema.numeros(cores.primary, tamanho: 14, peso: FontWeight.w600),
+      ),
+    );
+  }
+
+  /// Foto do exercício na wger, com o número no canto. Enquanto a wger
+  /// não responde (ou se ele não tiver ilustração), usa a capa da
+  /// categoria, como o catálogo.
+  Widget _foto(int numero, ExercicioDoTreino exercicio) {
+    final cores = Theme.of(context).colorScheme;
+    final doCatalogo = _vm.doCatalogo[exercicio.wgerExercicioId];
+    final imagemUrl = doCatalogo?.imagemUrl;
+    final Widget imagem;
+    if (imagemUrl != null) {
+      // Ilustrações da wger têm fundo transparente: fundo branco e
+      // contain para o movimento aparecer inteiro.
+      imagem = ColoredBox(
+        color: Colors.white,
+        child: Image.network(
+          imagemUrl,
+          fit: BoxFit.contain,
+          excludeFromSemantics: true,
+          // A wger não manda CORS: na web, cai para uma <img> comum.
+          webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+          errorBuilder: (_, _, _) => _capaCategoria(doCatalogo!),
+        ),
+      );
+    } else if (doCatalogo != null) {
+      imagem = _capaCategoria(doCatalogo);
+    } else {
+      imagem = ColoredBox(
+        color: cores.primaryContainer,
+        child: Icon(CupertinoIcons.photo, color: cores.primary, size: 22),
+      );
+    }
+    return SizedBox(
+      width: 64,
+      height: 64,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: imagem,
+            ),
+          ),
+          Positioned(
+            left: 4,
+            top: 4,
+            child: Container(
+              width: 20,
+              height: 20,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: cores.primary,
+                shape: BoxShape.circle,
+              ),
+              child: Text(
+                '$numero',
+                style: Tema.numeros(
+                  cores.onPrimary,
+                  tamanho: 11,
+                  peso: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _capaCategoria(Exercicio exercicio) => Image.asset(
+    Capas.daCategoriaWger(exercicio.categoria.rotulo),
+    fit: BoxFit.cover,
+    excludeFromSemantics: true,
+  );
+
+  /// Lápis do exercício ligado à wger (o toque no cartão abre a wger).
+  Widget _botaoEditar(ExercicioDoTreino exercicio) => Tooltip(
+    message: 'Editar exercício',
+    child: CupertinoButton(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      minimumSize: const Size(40, 40),
+      onPressed: () => _abrirExercicio(exercicio),
+      child: Icon(
+        CupertinoIcons.pencil,
+        size: 20,
+        semanticLabel: 'Editar ${exercicio.nome}',
+        color: Theme.of(context).colorScheme.primary,
+      ),
+    ),
+  );
 }

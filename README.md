@@ -29,6 +29,7 @@ Com o app, o usuário entra com a conta Google, monta os próprios treinos da se
 - **API pública: [wger](https://wger.de/api/v2/)** (Workout Manager), sem chave. Endpoints usados:
   - `GET https://wger.de/api/v2/exercisecategory/`: categorias de exercício
   - `GET https://wger.de/api/v2/exerciseinfo/?category=<id>&limit=20&offset=0`: exercícios com traduções, músculos, equipamentos e imagens
+  - `GET https://wger.de/api/v2/exerciseinfo/<id>/`: um exercício, para mostrar a foto e o detalhe dos exercícios ligados a um treino
   - Dados da wger sob licença CC-BY-SA.
 
 ## Requisitos do trabalho
@@ -39,7 +40,7 @@ Com o app, o usuário entra com a conta Google, monta os próprios treinos da se
 | 2 | MVVM | `lib/models`, `lib/services`, `lib/repositories`, `lib/viewmodels`, `lib/views` |
 | 3 | API REST pública com carregando/sucesso/vazio/erro | Aba **Exercícios** (wger) |
 | 4 | Login Google (Supabase) e logout | `AuthGate`, `LoginPage`, aba **Perfil** |
-| 5 | CRUD no Supabase (cada usuário com seus dados) | Aba **Treinos** (tabelas `treinos` e `exercicios_do_treino`) e **Perfil** (`perfis`) |
+| 5 | CRUD no Supabase (cada usuário com seus dados, como combinado com a professora) | Aba **Treinos** (tabelas `treinos` e `exercicios_do_treino`) e **Perfil** (`perfis`) |
 | 6 | RLS + chaves fora do repositório | `supabase/schema.sql`, `lib/config/env.dart` |
 | 7 | Filtro na consulta ao Supabase | Filtros da aba **Treinos** |
 
@@ -68,7 +69,7 @@ Regras do MVVM neste projeto: a View só desenha e repassa ações ao ViewModel,
 
 1. Em <https://supabase.com/dashboard>, crie um projeto (New project).
 2. Em **Project Settings > API** (ou **Connect**), copie a **Project URL** e a **Publishable key**. Use sempre a publishable key, nunca a secret/service_role.
-3. Em **SQL Editor > New query**, cole e rode `supabase/schema.sql`. Se o banco já tinha a versão anterior (treinos compartilhados), rodar de novo migra: cada treino vai para quem o cadastrou. Toda conta começa com um plano sugerido de segunda a sexta (5 treinos com exercícios), criado pelo próprio banco no cadastro. Contas que já existiam e não tinham treino ganham o plano ao rodar o arquivo.
+3. Em **SQL Editor > New query**, cole e rode `supabase/schema.sql`. Se o banco já tinha a versão anterior (treinos compartilhados), rodar de novo migra: cada treino vai para quem o cadastrou. Toda conta começa com um plano sugerido de segunda a sexta (5 treinos com exercícios), criado pelo próprio banco no cadastro. Contas que já existiam e não tinham treino ganham o plano ao rodar o arquivo. Cada exercício do plano já vem ligado ao exercício correspondente da wger: no detalhe do treino, o botão (i) ao lado dele abre a descrição, os músculos e a ilustração. Rodar o arquivo de novo também liga os exercícios dos planos criados antes desse vínculo.
 4. Em **Authentication > URL Configuration**:
    - Site URL: `http://localhost:3000`
    - Redirect URLs (2 itens):
@@ -138,15 +139,19 @@ No VS Code, as configurações "Chrome (porta 3000)" e "Android" do `.vscode/lau
 
 ## Prints das telas
 
-> TODO(João Vitor Araújo): salvar os prints em `docs/prints/` e preencher abaixo.
+Capturas em 390×844 (tamanho de celular), feitas com dados de exemplo.
 
-| Login | Treinos | Novo/editar treino | Filtros |
+| Painel | Login | Treinos | Novo/editar treino |
 |---|---|---|---|
-| ![Login](docs/prints/login.png) | ![Treinos](docs/prints/treinos.png) | ![Formulário](docs/prints/treino_form.png) | ![Filtros](docs/prints/filtros.png) |
+| ![Painel](docs/prints/painel.png) | ![Login](docs/prints/login.png) | ![Treinos](docs/prints/treinos.png) | ![Formulário](docs/prints/treino_form.png) |
 
-| Detalhe do treino | Catálogo (wger) | Detalhe do exercício | Perfil |
+| Filtros | Detalhe do treino | Catálogo (wger) | Detalhe do exercício |
 |---|---|---|---|
-| ![Detalhe](docs/prints/treino_detalhe.png) | ![Catálogo](docs/prints/catalogo.png) | ![Exercício](docs/prints/exercicio_detalhe.png) | ![Perfil](docs/prints/perfil.png) |
+| ![Filtros](docs/prints/filtros.png) | ![Detalhe](docs/prints/treino_detalhe.png) | ![Catálogo](docs/prints/catalogo.png) | ![Exercício](docs/prints/exercicio_detalhe.png) |
+
+| Perfil |
+|---|
+| ![Perfil](docs/prints/perfil.png) |
 
 Estados do catálogo: carregando, sucesso, vazio e erro.
 

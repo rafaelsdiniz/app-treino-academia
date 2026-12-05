@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -14,7 +16,36 @@ const _a = Treino(
 const _b = Treino(
     id: 2, nome: 'Treino B', grupoMuscular: GrupoMuscular.costas, diaSemana: 2);
 
+/// Repository que só responde quando o teste mandar.
+class _RepositorioLento extends TreinoRepositoryFalso {
+  final respostas = <Completer<List<Treino>>>[];
+
+  @override
+  Future<List<Treino>> listar(
+      {TreinoFiltro filtro = const TreinoFiltro()}) {
+    final resposta = Completer<List<Treino>>();
+    respostas.add(resposta);
+    return resposta.future;
+  }
+}
+
 void main() {
+  test('resposta de consulta antiga não sobrescreve o filtro novo', () async {
+    final repositorio = _RepositorioLento();
+    final vm = TreinosViewModel(repositorio);
+    final antiga = vm.carregar();
+    final nova = vm.aplicarFiltro(
+        const TreinoFiltro(grupoMuscular: GrupoMuscular.costas));
+
+    repositorio.respostas[1].complete([_b]);
+    await nova;
+    repositorio.respostas[0].complete([_a, _b]); // chega atrasada
+    await antiga;
+
+    expect(vm.treinos.map((t) => t.id), [2]);
+    expect(vm.estado, EstadoTela.sucesso);
+  });
+
   test('carregar: sucesso com itens e vazio sem itens', () async {
     final vm = TreinosViewModel(TreinoRepositoryFalso([_a, _b]));
     await vm.carregar();

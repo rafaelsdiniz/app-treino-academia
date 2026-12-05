@@ -129,7 +129,14 @@ class ExercicioDoTreinoRepositoryFalso extends ExercicioDoTreinoRepository {
   Future<ExercicioDoTreino> criar(ExercicioDoTreino exercicio) async {
     chamadas.add('criar');
     _talvezFalhar();
-    final novo = exercicio.copyWith(id: _proximoId++);
+    // Como o repository de verdade: vai para o fim do treino.
+    final ordens = exercicios
+        .where((e) => e.treinoId == exercicio.treinoId)
+        .map((e) => e.ordem);
+    final novo = exercicio.copyWith(
+      id: _proximoId++,
+      ordem: ordens.isEmpty ? 0 : ordens.reduce((a, b) => a > b ? a : b) + 1,
+    );
     exercicios.add(novo);
     return novo;
   }

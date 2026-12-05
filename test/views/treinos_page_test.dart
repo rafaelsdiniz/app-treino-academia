@@ -1,11 +1,18 @@
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoDialogAction, CupertinoSearchTextField;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:app_treino_academia/config/rotas.dart';
+import 'package:app_treino_academia/models/exercicio.dart';
 import 'package:app_treino_academia/models/exercicio_do_treino.dart';
 import 'package:app_treino_academia/models/grupo_muscular.dart';
 import 'package:app_treino_academia/models/treino.dart';
+import 'package:app_treino_academia/repositories/exercicio_repository.dart';
+import 'package:app_treino_academia/services/wger_service.dart';
+import 'package:app_treino_academia/views/catalogo/exercicio_detalhe_page.dart';
 import 'package:app_treino_academia/views/perfil/sobre_page.dart';
 import 'package:app_treino_academia/views/treinos/treino_detalhe_page.dart';
 import 'package:app_treino_academia/views/treinos/treinos_page.dart';
@@ -187,6 +194,52 @@ void main() {
     expect(exercicios.chamadas, contains('excluir 7'));
     expect(find.text('Supino reto'), findsNothing);
     expect(find.text('Nenhum exercício ainda'), findsOneWidget);
+  });
+
+  testWidgets('exercício ligado à wger abre o detalhe no toque',
+      (tester) async {
+    late Uri chamada;
+    final catalogo = ExercicioRepository(WgerService(
+      client: MockClient((req) async {
+        chamada = req.url;
+        return http.Response(
+          '{"id":73,"category":{"id":11,"name":"Chest"},"muscles":[],'
+          '"equipment":[],"images":[],"translations":[{"id":3,'
+          '"name":"Supino reto","language":7,'
+          '"description":"<p>Deite no banco e empurre.</p>"}]}',
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      }),
+    ));
+    await tester.pumpWidget(MaterialApp(
+      home: TreinoDetalhePage(
+        treinos: TreinoRepositoryFalso(_treinos),
+        exercicios: ExercicioDoTreinoRepositoryFalso(const [
+          ExercicioDoTreino(
+              id: 7, treinoId: 1, nome: 'Supino reto', wgerExercicioId: 73),
+          ExercicioDoTreino(id: 8, treinoId: 1, nome: 'Digitado', ordem: 1),
+        ]),
+        treino: _treinos.first,
+        catalogo: catalogo,
+      ),
+      onGenerateRoute: (settings) => settings.name == Rotas.exercicioDetalhe
+          ? MaterialPageRoute<void>(
+              builder: (_) => ExercicioDetalhePage(
+                  exercicio: settings.arguments! as Exercicio))
+          : null,
+    ));
+    await tester.pumpAndSettle();
+
+    // A wger já foi consultada para a foto; só o ligado ganha o lápis.
+    expect(chamada.path, '/api/v2/exerciseinfo/73/');
+    expect(find.byTooltip('Editar exercício'), findsOneWidget);
+    await tester.tap(find.text('Supino reto'));
+    await tester.pumpAndSettle();
+
+    expect(chamada.path, '/api/v2/exerciseinfo/73/');
+    expect(find.byType(ExercicioDetalhePage), findsOneWidget);
+    expect(find.text('Deite no banco e empurre.'), findsOneWidget);
   });
 
   test('data do detalhe no formato brasileiro', () {

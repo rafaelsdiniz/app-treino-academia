@@ -39,7 +39,6 @@ class ExercicioDetalhePage extends StatelessWidget {
         treinoId: treino.id!,
         nome: exercicio.nome,
         wgerExercicioId: exercicio.id,
-        ordem: treino.quantidadeExercicios,
       ),
     );
   }
@@ -132,6 +131,8 @@ class ExercicioDetalhePage extends StatelessWidget {
       width: double.infinity,
       // contain: a imagem inteira aparece, sem cortar o exercício.
       fit: BoxFit.contain,
+      // A wger não manda CORS: na web, cai para uma <img> comum.
+      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
       errorBuilder: (_, _, _) =>
           const Text('Não foi possível carregar a demonstração.'),
       loadingBuilder: (_, filho, progresso) => progresso == null

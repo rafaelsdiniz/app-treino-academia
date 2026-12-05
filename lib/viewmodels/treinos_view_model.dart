@@ -24,14 +24,22 @@ class TreinosViewModel extends ChangeNotifier {
 
   bool _descartado = false;
 
+  /// Só a resposta da consulta mais recente vale: se o filtro mudou
+  /// enquanto uma consulta antiga estava no ar, ela é descartada.
+  int _requisicaoAtual = 0;
+
   Future<void> carregar() async {
+    final requisicao = ++_requisicaoAtual;
     estado = EstadoTela.carregando;
     mensagemErro = null;
     _notificar();
     try {
-      treinos = await _repositorio.listar(filtro: filtro);
+      final resultado = await _repositorio.listar(filtro: filtro);
+      if (requisicao != _requisicaoAtual) return;
+      treinos = resultado;
       estado = treinos.isEmpty ? EstadoTela.vazio : EstadoTela.sucesso;
     } catch (e) {
+      if (requisicao != _requisicaoAtual) return;
       mensagemErro = mensagemAmigavel(e, acao: 'carregar os treinos');
       estado = EstadoTela.erro;
     }
