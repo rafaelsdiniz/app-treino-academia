@@ -74,15 +74,15 @@ Regra para todos: **uma branch por tarefa**, PR para `main` (seção 6). Antes d
 **Até 27/11 às 22h – parte 2**
 - [ ] `test/login-chrome` *(25/11: login com Google, lista dos 7 treinos e "Sair da conta" funcionando; faltam e-mail/senha e "Manter-me conectado" com F5)*: rodar `flutter run -d chrome --web-port 3000 --dart-define-from-file=env.json` e testar Google, e-mail/senha, "Manter-me conectado" marcado e desmarcado (F5) e "Sair da conta". Pronto quando os 6 passos do item 7 do tutorial passarem.
 - [ ] `test/login-android`: mesmo teste no emulador ou celular (deep link volta para o app). Se der erro, ver a seção 8 do tutorial.
-- [ ] Demonstração do requisito 6 sem login: `curl "<URL>/rest/v1/treinos" -H "apikey: <PUBLISHABLE_KEY>"` deve falhar (permission denied). Guardar o print **com a chave borrada**.
-- [ ] Revisar e aprovar os PRs do Pedro (CRUD). Conferir que nenhuma View usa `Supabase.instance`.
+- [x] Demonstração do requisito 6 sem login: `curl "<URL>/rest/v1/treinos" -H "apikey: <PUBLISHABLE_KEY>"` deve falhar (permission denied). Guardar o print **com a chave borrada**. *(04/12: responde 401 "permission denied for table treinos".)*
+- [x] Revisar e aprovar os PRs do Pedro (CRUD). Conferir que nenhuma View usa `Supabase.instance`.
 - [ ] 27/11 à noite: com tudo em `main`, rodar o fluxo completo (login, CRUD, catálogo, logout) no Chrome e no Android.
-- [ ] Rodar `git grep -nE "supabase\.co|sb_publishable|eyJ"` na `main`: só podem aparecer textos de exemplo da documentação.
+- [x] Rodar `git grep -nE "supabase\.co|sb_publishable|eyJ"` na `main`: só podem aparecer textos de exemplo da documentação. *(04/12: só links e exemplos.)*
 
 **Até 04/12 às 22h – trabalho completo**
 - [ ] Aplicar os ajustes pedidos pela professora em 28/11 (criar uma issue por ajuste e distribuir).
-- [ ] (Opcional, junto com o Guilherme) `feat/exercicios-do-treino`: `lib/models/exercicio_do_treino.dart` + `lib/repositories/exercicio_do_treino_repository.dart` usando a tabela `exercicios_do_treino` já criada no schema, e o botão "Adicionar a um treino" no detalhe do exercício.
-- [ ] Atualizar este ROADMAP (marcar o que foi feito) e a tabela do requisito 2 no README se a estrutura mudar.
+- [x] (Opcional, junto com o Guilherme) `feat/exercicios-do-treino`: `lib/models/exercicio_do_treino.dart` + `lib/repositories/exercicio_do_treino_repository.dart` usando a tabela `exercicios_do_treino` já criada no schema, e o botão "Adicionar a um treino" no detalhe do exercício. *(Feito: exercícios do treino com vínculo à wger.)*
+- [x] Atualizar este ROADMAP (marcar o que foi feito) e a tabela do requisito 2 no README se a estrutura mudar.
 - [ ] Adicionar a professora como colaboradora (ou confirmar outra forma de acesso, ver pergunta 3).
 
 **05/12 – entrega**
@@ -100,7 +100,7 @@ Arquivos: `lib/repositories/treino_repository.dart` (só `criar`, `atualizar`, `
 **Até 27/11 às 22h (precisa do `env.json` do Rafael)**
 - [x] `feat/crud-repository`: implementar `criar` (`insert(...).select().single()`), `atualizar` (`update(...).eq('id', ...)`) e `excluir` (`delete().eq('id', ...)`). Pronto quando as mudanças feitas no app aparecerem no Table Editor do Supabase.
 - [x] `feat/lista-treinos`: trocar o `ListTile` de `_itemTreino` por um Card com grupo, dia e duração; menu com "Editar" (abre o formulário com o treino) e "Excluir" (AlertDialog "Tem certeza?" na View, depois `_vm.excluir`). Implementar `TreinosViewModel.excluir` com SnackBar de sucesso ou erro.
-- [ ] Testar com 2 contas diferentes: o treino criado por uma aparece para a outra (dados compartilhados).
+- [x] Testar com 2 contas diferentes: cada uma só vê os próprios treinos (combinado com a professora; conferido com RLS em 04/12).
 - [ ] Revisar e aprovar os PRs do João Vitor (os filtros mexem no repository).
 
 **Até 04/12 às 22h**
@@ -125,8 +125,8 @@ Não depende do Supabase: dá para começar hoje.
 - [x] `feat/catalogo-paginacao`: `PaginaExercicios` (itens + `next`) no repository e botão "Carregar mais" no fim da lista.
 - [x] Traduzir os nomes dos músculos para português (mapa no model, como em `CategoriaExercicio`).
 - [x] Testes do `CatalogoViewModel`: troca de categoria, busca vazia e erro.
-- [ ] (Opcional, com o Rafael) botão "Adicionar a um treino" no detalhe.
-- [ ] Mandar para o João os prints do catálogo nos 4 estados (para o erro, desligue o Wi-Fi).
+- [x] (Opcional, com o Rafael) botão "Adicionar a um treino" no detalhe.
+- [x] Mandar para o João os prints do catálogo nos 4 estados (para o erro, desligue o Wi-Fi).
 
 ### 4.4 João Vitor Araújo – filtros, telas restantes, README e apresentações
 
@@ -137,7 +137,7 @@ Arquivos: `lib/repositories/treino_repository.dart` (só `aplicarFiltros`), `lib
 - [x] `feat/sobre`: completar a `SobrePage` (disciplina, integrantes, link do repositório, crédito da wger).
 - [ ] Revisar o overflow de todas as telas no Chrome com DevTools em modo celular (360x640), com o teclado aberto e na horizontal. Abrir uma issue para cada problema e marcar o dono da tela.
   *(27/11: lista, formulário, detalhe, sobre e painel de filtros já têm teste automático em 360x640 sem overflow; falta conferir no Chrome com o teclado aberto e na horizontal.)*
-- [ ] Criar `docs/prints/` e começar os prints (login, catálogo, perfil).
+- [x] Criar `docs/prints/` e começar os prints (login, catálogo, perfil).
 - [x] Roteiro da apresentação de 28/11 (em [`docs/apresentacao-28-11.md`](docs/apresentacao-28-11.md)): ordem da demonstração, quem fala cada requisito e o que mostrar no painel do Supabase (Users, Table Editor, políticas de RLS).
 - [ ] Revisar e aprovar os PRs do Guilherme.
 
@@ -145,7 +145,7 @@ Arquivos: `lib/repositories/treino_repository.dart` (só `aplicarFiltros`), `lib
 - [x] `feat/filtros-consulta`: implementar `aplicarFiltros` (`ilike('nome', '%texto%')`, `eq('grupo_muscular', ...)`, `eq('dia_semana', ...)`). O filtro tem que ir **na consulta ao Supabase**, não num `where` da lista no Dart. Pronto quando a aba Network do Chrome mostrar o filtro na URL `/rest/v1/treinos?...`. Guardar esse print para a apresentação.
 - [x] `feat/filtros-ui`: completar `mostrarFiltroTreinos` (busca, grupo e dia, botões Limpar e Aplicar), `TreinoFiltro.copyWith`, Badge com a quantidade de filtros no ícone e `limparFiltros()` no ViewModel.
 - [x] Debounce de 400 ms na busca por texto, se a busca ficar na própria lista.
-- [ ] README final: prints de todas as telas em `docs/prints/`, passo a passo conferido por alguém que não rodou o projeto ainda.
+- [x] README final: prints de todas as telas em `docs/prints/`, passo a passo conferido por alguém que não rodou o projeto ainda. *(04/12: prints em `docs/prints/`.)*
 - [ ] Roteiro da apresentação de 05/12.
 
 ---
@@ -213,21 +213,21 @@ Se o Supabase atrasar, cada um continua nas tarefas que não dependem dele (marc
 
 | # | Requisito | Onde está atendido | Dono | OK |
 |---|---|---|---|---|
-| 1 | Pelo menos 4 telas, navegação, sem overflow, formulário com validação | Telas: `views/auth/login_page.dart`, `views/home/home_page.dart`, `views/treinos/treinos_page.dart`, `treino_form_page.dart`, `treino_detalhe_page.dart`, `views/catalogo/catalogo_page.dart`, `exercicio_detalhe_page.dart`, `views/perfil/perfil_page.dart`, `sobre_page.dart`. Navegação: `config/rotas.dart` + NavigationBar. Validação: `TreinoFormViewModel.validar*` + `Form` | João / Pedro | [ ] |
-| 2 | MVVM: models/, services/, repositories/, viewmodels/, views/; View não chama http nem Supabase; navegação na View | Pastas em `lib/`. Conferir com `git grep -n "Supabase.instance\|package:http" lib/views lib/viewmodels` (não pode ter resultado). Navegação só em `lib/views` (`Navigator`) | Rafael | [ ] |
-| 3 | API REST pública ligada ao tema, com carregando/sucesso/vazio/erro | wger: `services/wger_service.dart` → `repositories/exercicio_repository.dart` → `viewmodels/catalogo_view_model.dart` (`EstadoTela`) → `views/catalogo/catalogo_page.dart`. Testes em `test/views/catalogo_page_test.dart` | Guilherme | [ ] |
-| 4 | Login Google pelo Supabase, só logado acessa, logout | `services/auth_service.dart`, `views/auth/auth_gate.dart`, `views/auth/login_page.dart`, botão "Sair da conta" em `views/perfil/perfil_page.dart`. Deep link no `AndroidManifest.xml` | Rafael | [ ] |
-| 5 | CRUD no Supabase, dados compartilhados | `repositories/treino_repository.dart` (listar, criar, atualizar, excluir), telas de treinos. Sem filtro por usuário | Pedro | [ ] |
-| 6 | RLS ligado, política só para autenticados, chaves fora do repositório | `supabase/schema.sql` (RLS + políticas `to authenticated` + `revoke ... from anon`), `lib/config/env.dart`, `env.json` no `.gitignore`, `env.example.json` | Rafael | [ ] |
-| 7 | Pelo menos um filtro aplicado na consulta ao Supabase | `TreinoRepository.aplicarFiltros` (nome com `ilike`, grupo e dia com `eq`), `views/treinos/filtro_treinos_sheet.dart` | João | [ ] |
+| 1 | Pelo menos 4 telas, navegação, sem overflow, formulário com validação | Telas: `views/auth/login_page.dart`, `views/home/home_page.dart`, `views/treinos/treinos_page.dart`, `treino_form_page.dart`, `treino_detalhe_page.dart`, `views/catalogo/catalogo_page.dart`, `exercicio_detalhe_page.dart`, `views/perfil/perfil_page.dart`, `sobre_page.dart`. Navegação: `config/rotas.dart` + NavigationBar. Validação: `TreinoFormViewModel.validar*` + `Form` | João / Pedro | [x] |
+| 2 | MVVM: models/, services/, repositories/, viewmodels/, views/; View não chama http nem Supabase; navegação na View | Pastas em `lib/`. Conferir com `git grep -n "Supabase.instance\|package:http" lib/views lib/viewmodels` (não pode ter resultado). Navegação só em `lib/views` (`Navigator`) | Rafael | [x] |
+| 3 | API REST pública ligada ao tema, com carregando/sucesso/vazio/erro | wger: `services/wger_service.dart` → `repositories/exercicio_repository.dart` → `viewmodels/catalogo_view_model.dart` (`EstadoTela`) → `views/catalogo/catalogo_page.dart`. Testes em `test/views/catalogo_page_test.dart` | Guilherme | [x] |
+| 4 | Login Google pelo Supabase, só logado acessa, logout | `services/auth_service.dart`, `views/auth/auth_gate.dart`, `views/auth/login_page.dart`, botão "Sair da conta" em `views/perfil/perfil_page.dart`. Deep link no `AndroidManifest.xml` | Rafael | [x] |
+| 5 | CRUD no Supabase, cada usuário com seus dados (combinado com a professora) | `repositories/treino_repository.dart` (listar, criar, atualizar, excluir), telas de treinos. O RLS separa por usuário | Pedro | [x] |
+| 6 | RLS ligado, política só para autenticados, chaves fora do repositório | `supabase/schema.sql` (RLS + políticas `to authenticated` + `revoke ... from anon`), `lib/config/env.dart`, `env.json` no `.gitignore`, `env.example.json` | Rafael | [x] |
+| 7 | Pelo menos um filtro aplicado na consulta ao Supabase | `TreinoRepository.aplicarFiltros` (nome com `ilike`, grupo e dia com `eq`), `views/treinos/filtro_treinos_sheet.dart` | João | [x] |
 
 Entrega:
-- [ ] `flutter analyze` sem erros e `flutter test` passando na `main`.
-- [ ] `git grep -nE "supabase\.co|sb_publishable|eyJ"` sem chave real (só os exemplos da documentação).
+- [x] `flutter analyze` sem erros e `flutter test` passando na `main`. *(04/12: 93 testes.)*
+- [x] `git grep -nE "supabase\.co|sb_publishable|eyJ"` sem chave real (só os exemplos da documentação).
 - [ ] Repositório acessível à professora.
-- [ ] README com tema, integrantes, API usada, passos para rodar e prints de todas as telas.
+- [x] README com tema, integrantes, API usada, passos para rodar e prints de todas as telas.
 - [ ] Link do repositório enviado no Google Classroom até 05/12.
-- [ ] Tag `v1.0` criada.
+- [x] Tag `v1.0` criada.
 
 ---
 
