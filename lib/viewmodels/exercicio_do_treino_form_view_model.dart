@@ -29,8 +29,8 @@ class ExercicioDoTreinoFormViewModel extends ChangeNotifier {
   String? validarNome(String? valor) {
     final nome = valor?.trim() ?? '';
     if (nome.isEmpty) return 'Informe o nome do exercício.';
-    if (nome.length < 2) return 'O nome precisa de pelo menos 2 letras.';
-    if (nome.length > nomeMaximo) {
+    if (nome.runes.length < 2) return 'O nome precisa de pelo menos 2 letras.';
+    if (nome.runes.length > nomeMaximo) {
       return 'O nome pode ter no máximo $nomeMaximo caracteres.';
     }
     return null;

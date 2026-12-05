@@ -59,6 +59,7 @@ class Rotas {
           treinos: deps.treinos,
           exercicios: deps.exerciciosDoTreino,
           treino: argumento! as Treino,
+          catalogo: deps.exercicios,
         ),
       exercicioDoTreinoForm => ExercicioDoTreinoFormPage(
           repositorio: deps.exerciciosDoTreino,

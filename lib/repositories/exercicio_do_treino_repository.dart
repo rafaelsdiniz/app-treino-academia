@@ -17,15 +17,26 @@ class ExercicioDoTreinoRepository {
         .from(tabela)
         .select()
         .eq('treino_id', treinoId)
-        .order('ordem')
-        .order('id');
+        // Sem ascending: true o postgrest ordena do maior para o menor.
+        .order('ordem', ascending: true)
+        .order('id', ascending: true);
     return linhas.map(ExercicioDoTreino.fromMap).toList();
   }
 
+  /// Cadastra no fim do treino: a ordem é a do último exercício + 1, lida
+  /// do banco (a lista da tela pode estar desatualizada ou ter buracos).
   Future<ExercicioDoTreino> criar(ExercicioDoTreino exercicio) async {
+    final ultimo = await _supabase
+        .from(tabela)
+        .select('ordem')
+        .eq('treino_id', exercicio.treinoId)
+        .order('ordem', ascending: false)
+        .limit(1)
+        .maybeSingle();
+    final ordem = ultimo == null ? 0 : (ultimo['ordem'] as num).toInt() + 1;
     final linha = await _supabase
         .from(tabela)
-        .insert(exercicio.toMap())
+        .insert(exercicio.copyWith(ordem: ordem).toMap())
         .select()
         .single();
     return ExercicioDoTreino.fromMap(linha);

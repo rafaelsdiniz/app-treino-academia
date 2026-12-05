@@ -46,7 +46,7 @@ class _PerfilPageState extends State<PerfilPage> {
   @override
   void initState() {
     super.initState();
-    _vm = PerfilViewModel(widget.repositorio,
+    _vm = PerfilViewModel(widget.repositorio, widget.auth,
         usuarioId: widget.usuarioId, nomePadrao: widget.nomePadrao)
       ..carregar();
   }
@@ -72,7 +72,7 @@ class _PerfilPageState extends State<PerfilPage> {
       mensagem: 'Você vai precisar entrar de novo para ver seus treinos.',
       acao: 'Sair',
     );
-    if (confirmou) await widget.auth.sair();
+    if (confirmou) await _vm.sair();
   }
 
   @override

@@ -27,7 +27,10 @@ class TreinoRepository {
   Future<List<Treino>> listar({TreinoFiltro filtro = const TreinoFiltro()}) async {
     final consulta =
         aplicarFiltros(_supabase.from(tabela).select(colunas), filtro);
-    final linhas = await consulta.order('dia_semana').order('nome');
+    // Sem ascending: true o postgrest ordena do maior para o menor.
+    final linhas = await consulta
+        .order('dia_semana', ascending: true)
+        .order('nome', ascending: true);
     return linhas.map(Treino.fromMap).toList();
   }
 

@@ -46,7 +46,7 @@ class ExercicioDoTreino {
         'ordem': ordem,
       };
 
-  ExercicioDoTreino copyWith({int? id}) => ExercicioDoTreino(
+  ExercicioDoTreino copyWith({int? id, int? ordem}) => ExercicioDoTreino(
         id: id ?? this.id,
         treinoId: treinoId,
         nome: nome,
@@ -54,7 +54,7 @@ class ExercicioDoTreino {
         repeticoes: repeticoes,
         cargaKg: cargaKg,
         wgerExercicioId: wgerExercicioId,
-        ordem: ordem,
+        ordem: ordem ?? this.ordem,
       );
 
   /// "4 × 10 • 40 kg" (a carga só aparece quando foi informada).

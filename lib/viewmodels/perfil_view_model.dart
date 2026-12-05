@@ -2,17 +2,19 @@ import 'package:flutter/foundation.dart';
 
 import 'package:app_treino_academia/models/perfil.dart';
 import 'package:app_treino_academia/repositories/perfil_repository.dart';
+import 'package:app_treino_academia/services/auth_service.dart';
 import 'package:app_treino_academia/viewmodels/estado_tela.dart';
 import 'package:app_treino_academia/viewmodels/mensagens_erro.dart';
 
 /// VIEWMODEL da tela de perfil: carrega o perfil do usuário logado.
 /// Se a conta ainda não tem perfil gravado, mostra um com o [nomePadrao]
-/// (vindo do login) até o usuário salvar o dele.
+/// (vindo do login) até o usuário salvar o dele. Também faz o logout.
 class PerfilViewModel extends ChangeNotifier {
-  PerfilViewModel(this._repositorio,
+  PerfilViewModel(this._repositorio, this._auth,
       {required this.usuarioId, required this.nomePadrao});
 
   final PerfilRepository _repositorio;
+  final AuthService _auth;
   final String usuarioId;
   final String nomePadrao;
 
@@ -20,6 +22,9 @@ class PerfilViewModel extends ChangeNotifier {
   late Perfil perfil = Perfil(id: usuarioId, nome: nomePadrao);
   String? mensagemErro;
   bool _descartado = false;
+
+  /// Encerra a sessão; o AuthGate percebe e volta para o login.
+  Future<void> sair() => _auth.sair();
 
   Future<void> carregar() async {
     estado = EstadoTela.carregando;
